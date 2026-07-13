@@ -1,0 +1,62 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "model": "opencode/big-pickle",
+  "default_agent": "plan",
+  "permission": {
+    "edit": "ask",
+    "bash": "allow"
+    },
+  "agent": {
+    "coder": {
+      "description": "Writes simple, high-quality code",
+      "mode": "primary",
+      "model": "opencode/big-pickle",
+      "temperature": 0.2,
+      "permission": {
+        "edit": "allow",
+        "bash": {
+          "*": "allow",
+          "git *": "ask",
+          "rm *": "deny"
+        }
+      },
+      "disable": false
+    },
+    "architect": {
+      "description": "Thinks Deeply. Plan and Designs simply",
+      "mode": "primary",
+      "model": "opencode/big-pickle",
+      "temperature": 0.3,
+      "permission": {
+        "edit": "deny",
+        "bash": "deny"
+      },
+      "disable": false
+    },
+    "reviewer": {
+      "description": "Reviews code for quality, correctness, and conventions",
+      "mode": "subagent",
+      "model": "opencode/big-pickle",
+      "prompt": "Look for ways to make the code more succinct and simple while retaining its functionality.",
+      "temperature": 0.1,
+      "permission": {
+        "edit": "deny",
+        "bash": "deny"
+      },
+      "hidden": true,
+      "disable": false
+    },
+    "lint": {
+      "description": "Formats code and fixes import order with ruff",
+      "mode": "subagent",
+      "model": "opencode/big-pickle",
+      "temperature": 0.0,
+      "permission": {
+        "edit": "ask",
+        "bash": "allow"
+      },
+      "hidden": true,
+      "disable": false
+    }
+  }
+}

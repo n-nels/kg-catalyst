@@ -1,0 +1,177 @@
+# Controlled vocabulary: Units
+# Maps input units to canonical units per quantity family.
+# canonical_value = f(input_value, from_unit) → (value_in_canonical_unit, note)
+
+quantity_families:
+  temperature:
+    canonical_unit: "degC"
+    input_units:
+      degC:
+        to_canonical: "identity"
+      K:
+        to_canonical: "subtract_273.15"
+        note: "K → °C: subtract 273.15"
+      degF:
+        to_canonical: "to_celsius_fahrenheit"
+        note: "°F → °C: (F - 32) * 5/9"
+
+  pressure:
+    canonical_unit: "bar"
+    input_units:
+      bar:
+        to_canonical: "identity"
+      atm:
+        to_canonical: "multiply_1.01325"
+        note: "atm → bar: multiply by 1.01325"
+      kPa:
+        to_canonical: "divide_100"
+        note: "kPa → bar: divide by 100"
+      Pa:
+        to_canonical: "divide_100000"
+        note: "Pa → bar: divide by 100000"
+      MPa:
+        to_canonical: "multiply_10"
+        note: "MPa → bar: multiply by 10"
+      psi:
+        to_canonical: "multiply_0.0689476"
+        note: "psi → bar: multiply by 0.0689476"
+      torr:
+        to_canonical: "multiply_0.00133322"
+        note: "torr → bar: multiply by 0.00133322"
+      mmHg:
+        to_canonical: "multiply_0.00133322"
+        note: "mmHg → bar: multiply by 0.00133322"
+
+  space_velocity_ghsv:
+    canonical_unit: "h-1"
+    input_units:
+      h-1:
+        to_canonical: "identity"
+      "1/h":
+        to_canonical: "identity"
+      s-1:
+        to_canonical: "multiply_3600"
+        note: "s⁻¹ → h⁻¹: multiply by 3600"
+
+  space_velocity_whsv:
+    canonical_unit: "h-1"
+    input_units:
+      h-1:
+        to_canonical: "identity"
+      "1/h":
+        to_canonical: "identity"
+
+  space_time:
+    canonical_unit: "s"
+    input_units:
+      s:
+        to_canonical: "identity"
+      h:
+        to_canonical: "multiply_3600"
+        note: "h → s: multiply by 3600"
+      min:
+        to_canonical: "multiply_60"
+        note: "min → s: multiply by 60"
+
+  mass_loading:
+    canonical_unit: "wt%"
+    input_units:
+      "wt%":
+        to_canonical: "identity"
+      "wt.%":
+        to_canonical: "identity"
+      "mass%":
+        to_canonical: "identity"
+      "wt":
+        to_canonical: "identity"
+
+  feed_composition:
+    canonical_unit: "mol%"
+    input_units:
+      "mol%":
+        to_canonical: "identity"
+      "vol%":
+        to_canonical: "identity_note_vol"
+        note: "vol% treated as mol% for ideal gases"
+      "vol.%":
+        to_canonical: "identity_note_vol"
+        note: "vol.% treated as mol% for ideal gases"
+
+  volumetric_flow:
+    canonical_unit: "mL/min"
+    input_units:
+      "mL/min":
+        to_canonical: "identity"
+      "mL/min(STP)":
+        to_canonical: "identity"
+      "cm3/min":
+        to_canonical: "identity"
+      "L/h":
+        to_canonical: "multiply_16.6667"
+        note: "L/h → mL/min: multiply by 16.667"
+
+  time_on_stream:
+    canonical_unit: "h"
+    input_units:
+      h:
+        to_canonical: "identity"
+      hr:
+        to_canonical: "identity"
+      min:
+        to_canonical: "divide_60"
+        note: "min → h: divide by 60"
+      s:
+        to_canonical: "divide_3600"
+        note: "s → h: divide by 3600"
+
+  conversion:
+    canonical_unit: "%"
+    input_units:
+      "%":
+        to_canonical: "identity"
+      "fraction":
+        to_canonical: "multiply_100"
+        note: "fraction → %: multiply by 100"
+
+  selectivity:
+    canonical_unit: "%"
+    input_units:
+      "%":
+        to_canonical: "identity"
+      "fraction":
+        to_canonical: "multiply_100"
+        note: "fraction → %: multiply by 100"
+
+  yield:
+    canonical_unit: "%"
+    input_units:
+      "%":
+        to_canonical: "identity"
+      "fraction":
+        to_canonical: "multiply_100"
+        note: "fraction → %: multiply by 100"
+
+  surface_area:
+    canonical_unit: "m2/g"
+    input_units:
+      "m2/g":
+        to_canonical: "identity"
+      "m^2/g":
+        to_canonical: "identity"
+      "m2g-1":
+        to_canonical: "identity"
+
+  particle_size:
+    canonical_unit: "nm"
+    input_units:
+      "nm":
+        to_canonical: "identity"
+      "um":
+        to_canonical: "multiply_1000"
+        note: "μm → nm: multiply by 1000"
+      "A":
+        to_canonical: "multiply_0.1"
+        note: "Å → nm: multiply by 0.1"
+      "angstrom":
+        to_canonical: "multiply_0.1"
+        note: "Å → nm: multiply by 0.1"

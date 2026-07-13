@@ -1,0 +1,54 @@
+# Controlled vocabulary: Atmospheres
+# Calcination and reduction atmospheres.
+
+atmospheres:
+  - slug: air
+    aliases: ["ambient air", "air flow"]
+
+  - slug: n2
+    aliases: ["nitrogen", "N2 flow", "inert"]
+
+  - slug: h2
+    aliases: ["hydrogen", "H2 flow", "hydrogen reduction"]
+
+  - slug: ar
+    aliases: ["argon", "Ar flow"]
+
+  - slug: vacuum
+    aliases: ["under vacuum", "in vacuo"]
+
+  - slug: o2
+    aliases: ["oxygen", "O2 flow"]
+
+  - slug: co
+    aliases: ["carbon monoxide", "CO flow"]
+
+  - slug: co2
+    aliases: ["carbon dioxide", "CO2 flow"]
+
+  - slug: nh3
+    aliases: ["ammonia", "NH3 flow"]
+
+  - slug: air-h2-mixture
+    aliases: ["air/H2", "H2/air mixture"]
+
+  - slug: n2-h2-mixture
+    aliases: ["N2/H2", "forming gas", "H2/N2 mixture"]
+
+  - slug: steam
+    aliases: ["water vapor", "H2O vapor"]
+
+  - slug: ch4
+    aliases: ["methane", "CH4 flow"]
+
+  - slug: c2h6
+    aliases: ["ethane"]
+
+  - slug: c3h8
+    aliases: ["propane"]
+
+  - slug: no-n2
+    aliases: ["NO/N2", "NO in nitrogen"]
+
+  - slug: he
+    aliases: ["helium", "He flow"]

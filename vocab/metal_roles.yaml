@@ -1,0 +1,13 @@
+# Controlled vocabulary: Metal Roles
+# Defines the functional role of a metal in a catalyst.
+# OQ-1: At minimum {active, promoter, dopant}. Expand if extraction reveals more.
+
+metal_roles:
+  - role: active
+    description: "Primary catalytically active metal"
+
+  - role: promoter
+    description: "Enhances activity or selectivity of the active metal"
+
+  - role: dopant
+    description: "Substituted into support lattice to modify electronic/structural properties"

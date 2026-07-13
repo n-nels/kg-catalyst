@@ -1,0 +1,127 @@
+# Controlled vocabulary: Precursors
+# Canonical precursor slugs for metal salt solutions used in catalyst preparation.
+
+precursors:
+  # Platinum
+  - slug: h2ptcl6
+    formula: "H2PtCl6"
+    name: chloroplatinic acid
+    element: Pt
+
+  - slug: pt-no3-2
+    formula: "Pt(NO3)2"
+    name: platinum(II) nitrate
+    element: Pt
+
+  - slug: pt-acac-2
+    formula: "Pt(acac)2"
+    name: platinum(II) acetylacetonate
+    element: Pt
+
+  # Palladium
+  - slug: pd-no3-2
+    formula: "Pd(NO3)2"
+    name: palladium(II) nitrate
+    element: Pd
+
+  - slug: pdcl2
+    formula: "PdCl2"
+    name: palladium(II) chloride
+    element: Pd
+
+  - slug: pd-acac-2
+    formula: "Pd(acac)2"
+    name: palladium(II) acetylacetonate
+    element: Pd
+
+  # Rhodium
+  - slug: rh-no3-3
+    formula: "Rh(NO3)3"
+    name: rhodium(III) nitrate
+    element: Rh
+
+  - slug: rhcl3
+    formula: "RhCl3"
+    name: rhodium(III) chloride
+    element: Rh
+
+  # Copper
+  - slug: cu-no3-2
+    formula: "Cu(NO3)2"
+    name: copper(II) nitrate
+    element: Cu
+
+  - slug: cu-acac-2
+    formula: "Cu(acac)2"
+    name: copper(II) acetylacetonate
+    element: Cu
+
+  - slug: cucl2
+    formula: "CuCl2"
+    name: copper(II) chloride
+    element: Cu
+
+  # Iron
+  - slug: fe-no3-3
+    formula: "Fe(NO3)3"
+    name: iron(III) nitrate
+    element: Fe
+
+  - slug: fecl3
+    formula: "FeCl3"
+    name: iron(III) chloride
+    element: Fe
+
+  # Cobalt
+  - slug: co-no3-2
+    formula: "Co(NO3)2"
+    name: cobalt(II) nitrate
+    element: Co
+
+  # Nickel
+  - slug: ni-no3-2
+    formula: "Ni(NO3)2"
+    name: nickel(II) nitrate
+    element: Ni
+
+  # Silver
+  - slug: agno3
+    formula: "AgNO3"
+    name: silver nitrate
+    element: Ag
+
+  # Manganese
+  - slug: mn-no3-2
+    formula: "Mn(NO3)2"
+    name: manganese(II) nitrate
+    element: Mn
+
+  # Cerium
+  - slug: ce-no3-3
+    formula: "Ce(NO3)3"
+    name: cerium(III) nitrate
+    element: Ce
+
+  # Vanadium
+  - slug: nh4vo3
+    formula: "NH4VO3"
+    name: ammonium metavanadate
+    element: V
+
+  # Tungsten
+  - slug: (nh4)10h2w12o42
+    formula: "(NH4)10H2W12O42"
+    name: ammonium paratungstate
+    element: W
+
+  # Molybdenum
+  - slug: (nh4)6mo7o24
+    formula: "(NH4)6Mo7O24"
+    name: ammonium heptamolybdate
+    element: Mo
+
+  # Chromium
+  - slug: cr-no3-3
+    formula: "Cr(NO3)3"
+    name: chromium(III) nitrate
+    element: Cr

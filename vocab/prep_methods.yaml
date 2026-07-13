@@ -1,0 +1,62 @@
+# Controlled vocabulary: Preparation Methods
+# Canonical method families. Identity-defining params (calcination temp, atmosphere,
+# precursor) are NOT in this vocab — they live on the PreparationMethod node and
+# enter the hash via prep_id().
+
+prep_methods:
+  - name: incipient-wetness
+    aliases: ["incipient wetness impregnation", "IWI", "dry impregnation"]
+
+  - name: co-precipitation
+    aliases: ["co-precipitation", "coprecipitation", "co-ppt"]
+
+  - name: sol-gel
+    aliases: ["sol-gel", "sol gel", "so-gel"]
+
+  - name: impregnation
+    aliases: ["wet impregnation", "solution impregnation", "immobilization"]
+
+  - name: deposition-precipitation
+    aliases: ["deposition precipitation", "DP method"]
+
+  - name: hydrothermal
+    aliases: ["hydrothermal synthesis", "autoclave synthesis"]
+
+  - name: combustion-synthesis
+    aliases: ["solution combustion", "combustion method", "combustion synthesis"]
+
+  - name: solid-state
+    aliases: ["solid-state reaction", "mechanochemical", "ball milling"]
+
+  - name:浸渍
+    aliases: ["浸渍法"]
+
+  - name: ion-exchange
+    aliases: ["ion exchange"]
+
+  - name: electrochemical-deposition
+    aliases: [" electrodeposition", "electrodeposition", "electroplating"]
+
+  - name: chemical-vapor-deposition
+    aliases: ["CVD", "chemical vapor deposition"]
+
+  - name: physical-mixing
+    aliases: ["grinding", "mechanical mixing", "pelletizing"]
+
+  - name: freeze-drying
+    aliases: ["lyophilization", "freeze drying"]
+
+  - name: flame-spray
+    aliases: ["flame spray pyrolysis", "FSP"]
+
+  - name: microemulsion
+    aliases: ["reverse microemulsion", "microemulsion method"]
+
+  - name: template-assisted
+    aliases: ["templating", "hard template", "soft template"]
+
+  - name: ALD
+    aliases: ["atomic layer deposition", "atomic-layer-deposition"]
+
+  - name: unknown
+    aliases: ["not reported", "unspecified", "N/R"]

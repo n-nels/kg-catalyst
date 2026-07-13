@@ -1,0 +1,43 @@
+# H2-SCR Knowledge Graph — Default Pipeline Configuration
+
+pipeline:
+  name: h2scr-kg
+  version: "0.1.0"
+
+versions:
+  schema_version: "0.1.0"
+  canonicalization_version: "0.1.0"
+  extraction_version: "0.1.0"
+
+llm:
+  provider: openai
+  model_name: gpt-4o
+  temperature: 0.1
+  top_p: 0.95
+  max_tokens: 4096
+
+paths:
+  data_root: data
+  raw_dir: data/raw
+  parsed_dir: data/parsed
+  extracted_dir: data/extracted
+  normalized_dir: data/normalized
+  resolved_dir: data/resolved
+  loaded_dir: data/loaded
+  qc_dir: data/qc
+  registry_dir: data/registry
+
+neo4j:
+  uri: bolt://localhost:7687
+  database: neo4j
+  auth: null  # set via env vars NEO4J_USER / NEO4J_PASSWORD
+
+validation:
+  selectivity_sum_tolerance: 5.0  # % tolerance for selectivity sum ≈ 100
+  metal_loading_max: 100.0
+  feed_sum_tolerance: 5.0
+  confidence_threshold: 0.5  # below this → review queue
+
+extraction:
+  pass1_template: prompts/pass1_paper_entities.md
+  pass2_template: prompts/pass2_results_tables.md

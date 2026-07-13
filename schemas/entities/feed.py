@@ -1,0 +1,18 @@
+"""FeedComposition node — global scope, keyed by component hash.
+
+Identity is the set of species + mol_pct values (canonical units).
+"""
+
+from __future__ import annotations
+
+from pydantic import BaseModel, Field
+
+
+class FeedComponent(BaseModel):
+    species: str = Field(description="Chemical species formula, e.g. 'NO', 'NH3', 'O2'")
+    mol_pct: float = Field(ge=0.0, le=100.0, description="Mole percent in feed")
+
+
+class FeedComposition(BaseModel):
+    id: str = Field(description="feed:{hash12}")
+    components: list[FeedComponent] = Field(description="Feed species with mol%")

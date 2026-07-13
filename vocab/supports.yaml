@@ -1,0 +1,144 @@
+# Controlled vocabulary: Catalyst Supports
+# Canonical support names + family classification.
+# Used for SUPPORTED_ON edges and global dedup.
+
+supports:
+  - canonical_name: gamma-Al2O3
+    family: oxide
+    aliases: ["γ-Al2O3", "alumina", "gamma alumina", "aluminum oxide"]
+
+  - canonical_name: alpha-Al2O3
+    family: oxide
+    aliases: ["α-Al2O3", "alpha alumina", "corundum"]
+
+  - canonical_name: TiO2
+    family: oxide
+    aliases: ["titanium dioxide", "titania", "anatase", "rutile"]
+
+  - canonical_name: SiO2
+    family: oxide
+    aliases: ["silica", "silicon dioxide", "mesoporous silica"]
+
+  - canonical_name: CeO2
+    family: oxide
+    aliases: ["ceria", "cerium dioxide", "cerium oxide"]
+
+  - canonical_name: ZrO2
+    family: oxide
+    aliases: ["zirconia", "zirconium dioxide"]
+
+  - canonical_name: Fe2O3
+    family: oxide
+    aliases: ["hematite", "iron oxide", "iron(III) oxide"]
+
+  - canonical_name: MnO2
+    family: oxide
+    aliases: ["manganese dioxide", "manganese oxide"]
+
+  - canonical_name: MgO
+    family: oxide
+    aliases: ["magnesia", "magnesium oxide"]
+
+  - canonical_name: CaO
+    family: oxide
+    aliases: ["lime", "calcium oxide"]
+
+  - canonical_name: ZnO
+    family: oxide
+    aliases: ["zinc oxide"]
+
+  - canonical_name: CuO
+    family: oxide
+    aliases: ["copper oxide", "copper(II) oxide"]
+
+  - canonical_name: Co3O4
+    family: oxide
+    aliases: ["cobalt oxide", "cobalt(II,III) oxide"]
+
+  - canonical_name: NiO
+    family: oxide
+    aliases: ["nickel oxide", "nickel(II) oxide"]
+
+  - canonical_name: WO3
+    family: oxide
+    aliases: ["tungsten oxide", "tungsten trioxide"]
+
+  - canonical_name: Nb2O5
+    family: oxide
+    aliases: ["niobium oxide", "niobium pentoxide"]
+
+  - canonical_name: Ta2O5
+    family: oxide
+    aliases: ["tantalum oxide", "tantalum pentoxide"]
+
+  - canonical_name: SnO2
+    family: oxide
+    aliases: ["tin oxide", "tin dioxide", "stannia"]
+
+  - canonical_name: In2O3
+    family: oxide
+    aliases: ["indium oxide", "indium(III) oxide"]
+
+  - canonical_name: Ga2O3
+    family: oxide
+    aliases: ["gallium oxide"]
+
+  - canonical_name: La2O3
+    family: oxide
+    aliases: ["lanthanum oxide", "lanthana"]
+
+  - canonical_name: Pr6O11
+    family: oxide
+    aliases: ["praseodymium oxide"]
+
+  - canonical_name: Sm2O3
+    family: oxide
+    aliases: ["samarium oxide"]
+
+  - canonical_name: Y2O3
+    family: oxide
+    aliases: ["yttria", "yttrium oxide"]
+
+  - canonical_name: carbon
+    family: carbon
+    aliases: ["activated carbon", "carbon black", "graphene", "CNT", "carbon nanotubes"]
+
+  - canonical_name: SiC
+    family: carbide
+    aliases: ["silicon carbide"]
+
+  - canonical_name: TiC
+    family: carbide
+    aliases: ["titanium carbide"]
+
+  - canonical_name: ZSM-5
+    family: zeolite
+    aliases: ["ZSM5", "H-ZSM-5", "zeolite Socony Mobil-5"]
+
+  - canonical_name: Beta-zeolite
+    family: zeolite
+    aliases: ["H-Beta", "zeolite beta"]
+
+  - canonical_name: Y-zeolite
+    family: zeolite
+    aliases: ["USY", "ultra-stable Y", "faujasite"]
+
+  - canonical_name: Mordenite
+    family: zeolite
+    aliases: ["MOR", "mordenite zeolite"]
+
+  - canonical_name: Chabazite
+    family: zeolite
+    aliases: ["CHA", "SSZ-13", "SAPO-34"]
+
+  - canonical_name: TiO2-SiO2
+    family: mixed-oxide
+    aliases: ["titania-silica", "Ti-Si binary oxide"]
+
+  - canonical_name: CeO2-ZrO2
+    family: mixed-oxide
+    aliases: ["ceria-zirconia", "Ce-Zr mixed oxide"]
+
+  - canonical_name: Al2O3-SiO2
+    family: mixed-oxide
+    aliases: ["alumina-silica"]

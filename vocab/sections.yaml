@@ -1,0 +1,21 @@
+# Controlled vocabulary: Sections
+# ParsedBlock section labels for DOCUMENT_PARSING output.
+
+sections:
+  - label: abstract
+    description: "Paper abstract"
+
+  - label: experimental
+    description: "Experimental section: catalyst preparation, characterization methods, reactor setup"
+
+  - label: results
+    description: "Results and discussion: performance data, analysis, comparisons"
+
+  - label: table
+    description: "Detected markdown pipe-table containing structured data"
+
+  - label: figure_caption
+    description: "Figure or scheme caption text"
+
+  - label: other
+    description: "Introduction, conclusion, references, or unclassified text"

@@ -1,0 +1,71 @@
+# Controlled vocabulary: Characterization Techniques
+# Canonical technique names for Characterization nodes.
+
+characterization_techniques:
+  - slug: xrd
+    name: X-ray Diffraction
+    aliases: ["XRD", "x-ray diffraction"]
+
+  - slug: bet
+    name: BET Surface Area
+    aliases: ["BET", "N2 physisorption", "BET surface area"]
+
+  - slug: tem
+    name: Transmission Electron Microscopy
+    aliases: ["TEM", "HRTEM", "high-resolution TEM"]
+
+  - slug: xps
+    name: X-ray Photoelectron Spectroscopy
+    aliases: ["XPS", "ESCA"]
+
+  - slug: ftir
+    name: Fourier Transform Infrared Spectroscopy
+    aliases: ["FTIR", "FT-IR", "DRIFTS", "diffuse reflectance IR"]
+
+  - slug: tpr
+    name: Temperature-Programmed Reduction
+    aliases: ["H2-TPR", "TPR", "temperature-programmed reduction"]
+
+  - slug: tpd
+    name: Temperature-Programmed Desorption
+    aliases: ["NH3-TPD", "CO2-TPD", "TPD"]
+
+  - slug: tpo
+    name: Temperature-Programmed Oxidation
+    aliases: ["TPO", "O2-TPO"]
+
+  - slug: raman
+    name: Raman Spectroscopy
+    aliases: ["Raman", "laser Raman"]
+
+  - slug: sem
+    name: Scanning Electron Microscopy
+    aliases: ["SEM", "FE-SEM", "FESEM"]
+
+  - slug: edx
+    name: Energy-Dispersive X-ray Spectroscopy
+    aliases: ["EDX", "EDS", "EDXS"]
+
+  - slug: icp
+    name: Inductively Coupled Plasma Spectroscopy
+    aliases: ["ICP-OES", "ICP-MS", "ICP"]
+
+  - slug: epr
+    name: Electron Paramagnetic Resonance
+    aliases: ["EPR", "ESR"]
+
+  - slug: nmr
+    name: Nuclear Magnetic Resonance
+    aliases: ["NMR", "solid-state NMR", "MAS NMR"]
+
+  - slug: tga
+    name: Thermogravimetric Analysis
+    aliases: ["TGA", "TG", "thermogravimetry"]
+
+  - slug: dsc
+    name: Differential Scanning Calorimetry
+    aliases: ["DSC"]
+
+  - slug: xanes
+    name: X-ray Absorption Near-Edge Structure
+    aliases: ["XANES", "XAFS", "EXAFS"]
