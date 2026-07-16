@@ -30,12 +30,13 @@ Every workstream:
 
 **`ParsedBlock`** (DOCUMENT_PARSING output, one per line)
 ```
-block_id: str# "{paper_id}:block:{seq}"
+block_id: str       # "{paper_id}:block:{seq}"
 paper_id: str
 section: Literal["abstract","experimental","results","table","figure_caption","other"]
 byte_start: int
 byte_end: int
 text: str
+seq: int            # ascending by (byte_start, byte_end)
 table_structure: Optional[TableGrid]   # only when section="table"
 schema_version: str
 ```
@@ -56,23 +57,56 @@ entities: {
   characterizations: [RawCharacterization],
 }
 ```
-Each entity carries inline `provenance_pointers: [{block_id, char_start, char_end, confidence, status, raw_value, raw_unit}]` per fact. Canonical value fields and id fields left null — ID assignment is the sole responsibility of NORMALIZATION_LAYER.
+Entity IDs and canonical value fields are left null — ID assignment is the sole responsibility of NORMALIZATION_LAYER. Each entity carries inline `provenance_pointers: [ProvenancePointer]` per fact, keeping fact and source locality-of-reference.
 
 **`NormalizedGraph`** (NORMALIZATION_LAYER output, one JSON per paper)
-Same shape as `RawExtraction`, with:
-- Deterministic IDs assigned perID Specification
+Same structure as `RawExtraction`, but entities are now the normalized types (`Catalyst`, `Support`, `FeedComposition`, `PreparationMethod`, `Reactor`, `TestCondition`, `Experiment`, `Characterization`), with:
+- Deterministic IDs assigned per ID Specification
 - Canonical values + `conversion_note` on every quantity
 - Range-check flags attached to inline provenance where violations occurred
 - `canonicalization_version` stamped on every entity
 
 **`ResolvedGraph`** (ENTITY_RESOLUTION output, one JSON per paper)
-Same shape as `NormalizedGraph`, with:
+Same entity types as `NormalizedGraph`, with:
 - Global-scoped entity IDs remapped to canonical IDs where dedup fired
 - `resolution_decisions: [{original_id, canonical_id, method, confidence}]` block appended
 
+**`LoadReceipt`** (GRAPH_LOADING output, one JSON per paper)
+```
+paper_id: str
+doi_slug: str
+nodes_created: int
+nodes_updated: int
+edges_created: int
+edges_updated: int
+version_stamps: {schema_version, canonicalization_version, extraction_version}
+wall_time_s: Optional[float]
+```
+
+**`QCReport`** (VALIDATION_QC output, one JSON per paper)
+```
+paper_id: str
+doi_slug: str
+range_checks: [CheckResult]
+coherence_checks: [CheckResult]
+completeness_checks: [CheckResult]
+passed: bool
+wall_time_s: Optional[float]
+```
+
+**`ResolutionLogEntry`** (ENTITY_RESOLUTION append to `data/registry/resolution_log.jsonl`)
+```
+paper_id: str
+original_id: str
+canonical_id: str
+method: str          # "exact", "fuzzy", "manual"
+confidence: float
+timestamp: str       # ISO-8601
+```
+
 ### Provenance Lifecycle
 
-- **In flight** (EXTRACTION → NORMALIZATION → RESOLUTION): provenance travels inline on each entity as `provenance_pointers`, keeping fact and source locality-of-reference
+- **In flight** (EXTRACTION → NORMALIZATION → RESOLUTION): provenance travels inline on each entity as `provenance_pointers: list[ProvenancePointer]`, keeping fact and source locality-of-reference
 - **At rest** (post-GRAPH_LOADING): materialized as `Provenance` sidecar nodes linked via `HAS_PROVENANCE` edges per the schema
 - Transformation happens at load time in GRAPH_LOADING
 

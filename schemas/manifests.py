@@ -1,4 +1,4 @@
-"""Manifest model — one per stage output, records lineage and config hash.
+"""Manifest and stage-output models.
 
 See docs/interface_contracts.md §Config Hash Definition.
 """
@@ -45,3 +45,47 @@ class Manifest(BaseModel):
         description="Map of entity type → count",
     )
     error: Optional[str] = Field(default=None, description="Error message if stage failed")
+
+
+class LoadReceipt(BaseModel):
+    """GRAPH_LOADING output — one per paper.
+
+    Records Neo4j merge statistics after idempotent MERGE.
+    """
+
+    paper_id: str
+    doi_slug: str
+    nodes_created: int = 0
+    nodes_updated: int = 0
+    edges_created: int = 0
+    edges_updated: int = 0
+    version_stamps: dict[str, str] = Field(
+        default_factory=dict,
+        description="{schema_version, canonicalization_version, extraction_version}",
+    )
+    wall_time_s: Optional[float] = None
+
+
+class CheckResult(BaseModel):
+    """A single QC check result."""
+
+    check_name: str
+    passed: bool
+    detail: Optional[str] = None
+    node_id: Optional[str] = None
+    field_name: Optional[str] = None
+
+
+class QCReport(BaseModel):
+    """VALIDATION_QC output — one per paper.
+
+    Aggregates range, coherence, and completeness check results.
+    """
+
+    paper_id: str
+    doi_slug: str
+    range_checks: list[CheckResult] = Field(default_factory=list)
+    coherence_checks: list[CheckResult] = Field(default_factory=list)
+    completeness_checks: list[CheckResult] = Field(default_factory=list)
+    passed: bool = Field(description="True only if all checks passed")
+    wall_time_s: Optional[float] = None

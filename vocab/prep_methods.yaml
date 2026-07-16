@@ -28,9 +28,6 @@ prep_methods:
   - name: solid-state
     aliases: ["solid-state reaction", "mechanochemical", "ball milling"]
 
-  - name:浸渍
-    aliases: ["浸渍法"]
-
   - name: ion-exchange
     aliases: ["ion exchange"]
 

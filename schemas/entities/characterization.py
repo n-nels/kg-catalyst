@@ -6,9 +6,11 @@ from typing import Optional
 
 from pydantic import BaseModel, Field
 
+from ..provenance import ProvenancePointer
+
 
 class Characterization(BaseModel):
-    id: str = Field(description="char:{doi_slug}:{technique_slug}:{seq}")
+    id: Optional[str] = Field(default=None, description="char:{doi_slug}:{technique_slug}:{seq}")
     paper_id: str
     technique: str = Field(description="xrd, bet, tem, xps, ...")
     seq: int
@@ -18,3 +20,4 @@ class Characterization(BaseModel):
     bet_surface_area_m2_per_g: Optional[float] = None
     particle_size_nm: Optional[float] = None
     dispersion_pct: Optional[float] = None
+    provenance_pointers: list[ProvenancePointer] = Field(default_factory=list)

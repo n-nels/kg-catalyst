@@ -1,5 +1,5 @@
 ---
-description: Provide project update
+description: Provide project update from $arg
 agent: plan
 ---
 

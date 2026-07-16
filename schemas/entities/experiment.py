@@ -9,9 +9,11 @@ from typing import Optional
 
 from pydantic import BaseModel, Field
 
+from ..provenance import ProvenancePointer
+
 
 class Experiment(BaseModel):
-    id: str = Field(description="exp:{doi_slug}:{testcond_seq}:{seq}")
+    id: Optional[str] = Field(default=None, description="exp:{doi_slug}:{testcond_seq}:{seq}")
     paper_id: str
     testcond_seq: int
     seq: int
@@ -26,3 +28,4 @@ class Experiment(BaseModel):
     test_condition_id: Optional[str] = Field(
         default=None, description="MEASURED_UNDER target: testcond:{doi_slug}:{seq}"
     )
+    provenance_pointers: list[ProvenancePointer] = Field(default_factory=list)

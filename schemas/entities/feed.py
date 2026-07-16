@@ -5,7 +5,11 @@ Identity is the set of species + mol_pct values (canonical units).
 
 from __future__ import annotations
 
+from typing import Optional
+
 from pydantic import BaseModel, Field
+
+from ..provenance import ProvenancePointer
 
 
 class FeedComponent(BaseModel):
@@ -14,5 +18,6 @@ class FeedComponent(BaseModel):
 
 
 class FeedComposition(BaseModel):
-    id: str = Field(description="feed:{hash12}")
+    id: Optional[str] = Field(default=None, description="feed:{hash12}")
     components: list[FeedComponent] = Field(description="Feed species with mol%")
+    provenance_pointers: list[ProvenancePointer] = Field(default_factory=list)

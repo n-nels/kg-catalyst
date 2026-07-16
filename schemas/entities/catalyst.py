@@ -10,6 +10,8 @@ from typing import Literal, Optional
 
 from pydantic import BaseModel, Field
 
+from ..provenance import ProvenancePointer
+
 
 class MetalEdge(BaseModel):
     """Role-typed metal edge properties."""
@@ -22,10 +24,10 @@ class MetalEdge(BaseModel):
 
 
 class Catalyst(BaseModel):
-    id: str = Field(description="catalyst:{hash12}")
-    composition_hash: str = Field(description="Same as the :{hash12} suffix in id")
+    id: Optional[str] = Field(default=None, description="catalyst:{hash12}")
+    composition_hash: Optional[str] = Field(default=None, description="Same as the :{hash12} suffix in id")
     canonical_name: Optional[str] = Field(default=None, description="Human-readable name")
-    support_id: str = Field(description="SUPPORTED_ON target: support:{canonical_slug}")
+    support_id: Optional[str] = Field(default=None, description="SUPPORTED_ON target: support:{canonical_slug}")
     metals: list[MetalEdge] = Field(description="Role-typed metal edges")
     prep_method_ids: list[str] = Field(
         default_factory=list,
@@ -37,3 +39,4 @@ class Catalyst(BaseModel):
     dispersion: Optional[float] = Field(
         default=None, description="Metal dispersion fraction [0,1]"
     )
+    provenance_pointers: list[ProvenancePointer] = Field(default_factory=list)

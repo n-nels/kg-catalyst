@@ -6,9 +6,11 @@ from typing import Literal, Optional
 
 from pydantic import BaseModel, Field
 
+from ..provenance import ProvenancePointer
+
 
 class TestCondition(BaseModel):
-    id: str = Field(description="testcond:{doi_slug}:{seq}")
+    id: Optional[str] = Field(default=None, description="testcond:{doi_slug}:{seq}")
     paper_id: str
     seq: int
     temperature_C: Optional[int] = None
@@ -21,3 +23,4 @@ class TestCondition(BaseModel):
     reactor_id: Optional[str] = Field(
         default=None, description="TESTED_IN target: reactor:{doi_slug}:{seq}"
     )
+    provenance_pointers: list[ProvenancePointer] = Field(default_factory=list)

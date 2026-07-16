@@ -36,11 +36,11 @@ from .ids import (
     support_id,
     testcond_id,
 )
-from .manifests import Manifest, config_hash
+from .manifests import CheckResult, LoadReceipt, Manifest, QCReport, config_hash
 from .parsed import ParsedBlock, TableGrid
 from .provenance import Provenance, ProvenancePointer
 from .registry import AuthorInfo, PaperRegistryEntry
-from .review import ReviewQueueEntry
+from .review import ResolutionLogEntry, ReviewQueueEntry
 from .versions import CANONICALIZATION_VERSION, EXTRACTION_VERSION, SCHEMA_VERSION
 
 __all__ = [
@@ -79,9 +79,13 @@ __all__ = [
     "AuthorInfo",
     # Manifests
     "Manifest",
+    "LoadReceipt",
+    "QCReport",
+    "CheckResult",
     "config_hash",
     # Review
     "ReviewQueueEntry",
+    "ResolutionLogEntry",
     # ID functions
     "paper_id",
     "author_id",

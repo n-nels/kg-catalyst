@@ -35,7 +35,7 @@ class ProvenancePointer(BaseModel):
     )
     range_check: Optional[str] = Field(
         default=None,
-        description="Range check result: 'ok' or description of violation",
+        description="Range check result: 'ok' o r description of violation",
     )
 
 

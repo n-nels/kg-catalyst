@@ -5,8 +5,6 @@ RawExtraction → NormalizedGraph → ResolvedGraph
 
 from __future__ import annotations
 
-from typing import Optional
-
 from pydantic import BaseModel, Field
 
 from .entities import (
@@ -20,7 +18,6 @@ from .entities import (
     Support,
     TestCondition,
 )
-from .provenance import ProvenancePointer
 from .versions import CANONICALIZATION_VERSION, EXTRACTION_VERSION, SCHEMA_VERSION
 
 
@@ -56,8 +53,6 @@ class RawExtraction(BaseModel):
     extraction_version: str = Field(default=EXTRACTION_VERSION)
     schema_version: str = Field(default=SCHEMA_VERSION)
     entities: EntitySet = Field(default_factory=EntitySet)
-    # Inline provenance on each entity travels through normalization
-    provenance_pointers: list[ProvenancePointer] = Field(default_factory=list)
 
 
 class NormalizedGraph(BaseModel):
@@ -71,7 +66,6 @@ class NormalizedGraph(BaseModel):
     canonicalization_version: str = Field(default=CANONICALIZATION_VERSION)
     schema_version: str = Field(default=SCHEMA_VERSION)
     entities: EntitySet = Field(default_factory=EntitySet)
-    provenance_pointers: list[ProvenancePointer] = Field(default_factory=list)
 
 
 class ResolvedGraph(BaseModel):
@@ -85,5 +79,4 @@ class ResolvedGraph(BaseModel):
     canonicalization_version: str = Field(default=CANONICALIZATION_VERSION)
     schema_version: str = Field(default=SCHEMA_VERSION)
     entities: EntitySet = Field(default_factory=EntitySet)
-    provenance_pointers: list[ProvenancePointer] = Field(default_factory=list)
     resolution_decisions: list[ResolutionDecision] = Field(default_factory=list)
