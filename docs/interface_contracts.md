@@ -122,7 +122,8 @@ timestamp: str       # ISO-8601
 The `config_hash` recorded in every manifest is SHA-256 (first 12 hex chars) over a JSON-serialized (sorted keys) dict of these fields only:
 
 **Included (semantic, affects output bytes):**
-- `model_name`, `model_version`
+- `model_name` (LiteLLM format: `{provider}/{model}`, e.g. `openai/gpt-4o` — provider encoded in string, no separate provider field)
+- `model_version` (if known; otherwise model name alone suffices)
 - `prompt_template_hash`
 - `temperature`, `top_p`, `max_tokens`
 - `schema_version`

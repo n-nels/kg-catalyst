@@ -10,8 +10,7 @@ versions:
   extraction_version: "0.1.0"
 
 llm:
-  provider: openai
-  model_name: gpt-4o
+  model_name: openai/gpt-4o  # LiteLLM format: {provider}/{model}
   temperature: 0.1
   top_p: 0.95
   max_tokens: 4096

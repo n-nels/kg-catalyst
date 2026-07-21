@@ -15,21 +15,21 @@ Extract a queryable,ML-ready knowledge graph of hydrogen-selective catalytic red
 ## Pipeline Flow
 
 ```
-SCHEMA_DEFINITION → CORPUS_INGESTION → DOCUMENT_PARSING→ EXTRACTION_PIPELINE → NORMALIZATION_LAYER → ENTITY_RESOLUTION
-    → GRAPH_LOADING → VALIDATION_QC→ { EMBEDDING_LAYER, RETRIEVAL_INTERFACE, ML_EXPORT }
+✅ SCHEMA_DEFINITION → ✅ CORPUS_INGESTION → ✅ DOCUMENT_PARSING → ✅ EXTRACTION_PIPELINE → NORMALIZATION_LAYER → ENTITY_RESOLUTION
+    → GRAPH_LOADING → VALIDATION_QC → { EMBEDDING_LAYER, RETRIEVAL_INTERFACE, ML_EXPORT }
 
 ORCHESTRATION spans all stages.
 ```
 
 ## Workstreams
 
-1. **CORPUS_INGESTION** — Ingest Semantic Scholar JSON alongside pre-converted `.md` files, keyed by DOI. Build paper registry `{doi, semantic_scholar_id, corpusId, md_path, metadata_json, authors[]}` as anchor for all `paper:{doi_slug}` IDs. Handle null abstracts and closed-access flags.
+1. ✅ **SCHEMA_DEFINITION** — Formalize the 12-node ontology. Two-tier granularity, Element canonical vocabulary, role-typed metal edges with `loading_wt_pct`, sidecar Provenance nodes, canonical units enforced. Deliverables: Pydantic v2 models under `schemas/`, Cypher constraints, arrows.app diagram, controlled vocabularies YAML (units, elements, supports, prep methods, atmospheres, precursors), exemplar records, `CHANGELOG.md` initialized at v0.1.0.
 
-2. **DOCUMENT_PARSING** — Parse `.md` into section-tagged blocks (abstract, experimental, results, tables, figure captions) with byte-offset provenance for every span. Markdown-aware sectioning, pipe-table detection, figure/caption extraction. Byte offsets feed `Provenance.source_location`.
+2. ✅ **CORPUS_INGESTION** — Ingest Semantic Scholar JSON alongside pre-converted `.md` files, keyed by DOI. Build paper registry `{doi, semantic_scholar_id, corpusId, md_path, metadata_json, authors[]}` as anchor for all `paper:{doi_slug}` IDs. Handle null abstracts and closed-access flags.
 
-3. **SCHEMA_DEFINITION** — Formalize the 12-node ontology. Two-tier granularity, Element canonical vocabulary, role-typed metal edges with `loading_wt_pct`, sidecar Provenance nodes, canonical units enforced. Deliverables: Pydantic v2 models under `schemas/`, Cypher constraints, arrows.app diagram, controlled vocabularies YAML (units, elements, supports, prep methods, atmospheres, precursors), exemplar records, `CHANGELOG.md` initialized at v0.1.0.
+3. ✅ **DOCUMENT_PARSING** — Parse `.md` into section-tagged blocks (abstract, experimental, results, tables, figure captions) with byte-offset provenance for every span. Markdown-aware sectioning, pipe-table detection, figure/caption extraction. Byte offsets feed `Provenance.source_location`.
 
-4. **EXTRACTION_PIPELINE** — Two-pass LLM extraction. Pass 1: paper-level entities (catalysts with role-tagged metals, supports, feeds, prep methods, reactors). Pass 2: results-table walk emitting paper-scoped TestCondition and Experiment records. Capture raw value + raw unit as reported; conversion happens in normalization. Space-velocity extraction disambiguates GHSV vs WHSV vs space-time via `space_velocity_type` field. Every fact stamped with `extraction_version`.
+4. ✅ **EXTRACTION_PIPELINE** — Two-pass LLM extraction using [LiteLLM](https://docs.litellm.ai/) for provider-agnostic LLM calls. Pass 1: paper-level entities (catalysts with role-tagged metals, supports, feeds, prep methods, reactors). Pass 2: results-table walk emitting paper-scoped TestCondition and Experiment records. Capture raw value + raw unit as reported; conversion happens in normalization. Space-velocity extraction disambiguates GHSV vs WHSV vs space-time via `space_velocity_type` field. Every fact stamped with `extraction_version`. Model string uses LiteLLM format: `{provider}/{model}` (e.g., `openai/gpt-4o`, `anthropic/claude-3-5-sonnet`).
 
 5. **NORMALIZATION_LAYER** — Canonicalization functions per node type. Unit conversion functions per quantity family (~10 total), each returning `(canonical_value, conversion_note)` logged to Provenance. Range checks flag out-of-range values. Assigns deterministic IDs per `id_spec.md`. Every node stamped with `canonicalization_version`.
 
@@ -45,7 +45,15 @@ ORCHESTRATION spans all stages.
 
 11. **ML_EXPORT** — Flat feature table via Cypher joining Experiment → TestCondition → Catalyst (metal loadings unpacked from role-typed edges), Support, FeedComposition, PreparationMethod. All numerics in canonical units. One row per Experiment (~6,000 rows). Optional Provenance join exposes per-field confidence as sample weights. Version stamps available as filter columns.
 
-12. **ORCHESTRATION** — Config-driven pipeline with per-paper checkpointing keyed on `paper:
+12. **ORCHESTRATION** — Config-driven pipeline with per-paper checkpointing keyed on `paper:{doi_slug}`. Resumable: re-running a stage on a paper that already has output skips it unless `--force` is set. Manifest files record input hashes and config hashes for drift detection.
+
+## Design Decisions
+
+### DQ-1: LLM client — LiteLLM
+**Status**: decided
+**Decision**: Use [LiteLLM](https://docs.litellm.ai/) instead of the OpenAI SDK directly.
+**Rationale**: Provider-agnostic LLM calls. Model string format `{provider}/{model}` (e.g. `openai/gpt-4o`, `anthropic/claude-3-5-sonnet`) replaces a separate `provider` config field. LiteLLM reads provider API keys from environment variables automatically. Response format is OpenAI-compatible, so downstream parsing code is unchanged.
+**Impact**: `pyproject.toml` depends on `litellm>=1.0` (which includes `openai` as a transitive dependency). Config uses model name as the sole routing key. No separate `provider` field.
 
 ## Open Questions
 
