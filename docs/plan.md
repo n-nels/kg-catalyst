@@ -15,7 +15,7 @@ Extract a queryable,ML-ready knowledge graph of hydrogen-selective catalytic red
 ## Pipeline Flow
 
 ```
-✅ SCHEMA_DEFINITION → ✅ CORPUS_INGESTION → ✅ DOCUMENT_PARSING → ✅ EXTRACTION_PIPELINE → NORMALIZATION_LAYER → ENTITY_RESOLUTION
+✅ SCHEMA_DEFINITION → ✅ CORPUS_INGESTION → ✅ DOCUMENT_PARSING → ✅ EXTRACTION_PIPELINE → ✅ NORMALIZATION_LAYER → ENTITY_RESOLUTION
     → GRAPH_LOADING → VALIDATION_QC → { EMBEDDING_LAYER, RETRIEVAL_INTERFACE, ML_EXPORT }
 
 ORCHESTRATION spans all stages.
@@ -31,7 +31,7 @@ ORCHESTRATION spans all stages.
 
 4. ✅ **EXTRACTION_PIPELINE** — Two-pass LLM extraction using [LiteLLM](https://docs.litellm.ai/) for provider-agnostic LLM calls. Pass 1: paper-level entities (catalysts with role-tagged metals, supports, feeds, prep methods, reactors). Pass 2: results-table walk emitting paper-scoped TestCondition and Experiment records. Capture raw value + raw unit as reported; conversion happens in normalization. Space-velocity extraction disambiguates GHSV vs WHSV vs space-time via `space_velocity_type` field. Every fact stamped with `extraction_version`. Model string uses LiteLLM format: `{provider}/{model}` (e.g., `openai/gpt-4o`, `anthropic/claude-3-5-sonnet`).
 
-5. **NORMALIZATION_LAYER** — Canonicalization functions per node type. Unit conversion functions per quantity family (~10 total), each returning `(canonical_value, conversion_note)` logged to Provenance. Range checks flag out-of-range values. Assigns deterministic IDs per `id_spec.md`. Every node stamped with `canonicalization_version`.
+5. ✅ **NORMALIZATION_LAYER** — Canonicalization functions per node type. Unit conversion functions per quantity family (~10 total), each returning `(canonical_value, conversion_note)` logged to Provenance. Range checks flag out-of-range values. Assigns deterministic IDs per `id_spec.md`. Every node stamped with `canonicalization_version`.
 
 6. **ENTITY_RESOLUTION** — Dedupe global-scope nodes via exact canonical-ID match first, then fuzzy match with human review. Element nodes near-fully-deduped by construction. FeedComposition dedup uses canonical-unit numeric values post-conversion. Paper-scoped nodes never merged across papers. Author disambiguation uses Semantic Scholar `authorId`. Merges preserve all incoming Provenance references.
 
