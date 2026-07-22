@@ -15,7 +15,7 @@ Extract a queryable,ML-ready knowledge graph of hydrogen-selective catalytic red
 ## Pipeline Flow
 
 ```
-✅ SCHEMA_DEFINITION → ✅ CORPUS_INGESTION → ✅ DOCUMENT_PARSING → ✅ EXTRACTION_PIPELINE → ✅ NORMALIZATION_LAYER → ENTITY_RESOLUTION
+✅ SCHEMA_DEFINITION → ✅ CORPUS_INGESTION → ✅ DOCUMENT_PARSING → ✅ EXTRACTION_PIPELINE → ✅ NORMALIZATION_LAYER → ✅ ENTITY_RESOLUTION
     → GRAPH_LOADING → VALIDATION_QC → { EMBEDDING_LAYER, RETRIEVAL_INTERFACE, ML_EXPORT }
 
 ORCHESTRATION spans all stages.
@@ -33,7 +33,7 @@ ORCHESTRATION spans all stages.
 
 5. ✅ **NORMALIZATION_LAYER** — Canonicalization functions per node type. Unit conversion functions per quantity family (~10 total), each returning `(canonical_value, conversion_note)` logged to Provenance. Range checks flag out-of-range values. Assigns deterministic IDs per `id_spec.md`. Every node stamped with `canonicalization_version`.
 
-6. **ENTITY_RESOLUTION** — Dedupe global-scope nodes via exact canonical-ID match first, then fuzzy match with human review. Element nodes near-fully-deduped by construction. FeedComposition dedup uses canonical-unit numeric values post-conversion. Paper-scoped nodes never merged across papers. Author disambiguation uses Semantic Scholar `authorId`. Merges preserve all incoming Provenance references.
+6. ✅ **ENTITY_RESOLUTION** — Dedupe global-scope nodes via exact canonical-ID match first, then fuzzy match with human review. Element nodes near-fully-deduped by construction. FeedComposition dedup uses canonical-unit numeric values post-conversion. Paper-scoped nodes never merged across papers. Author disambiguation uses Semantic Scholar `authorId`. Merges preserve all incoming Provenance references.
 
 7. **GRAPH_LOADING** — Idempotent Cypher `MERGE` keyed on deterministic `id` with per-label uniqueness constraints. Load order: Element canonical vocabulary → Paper → ParsedBlocks (with HAS_BLOCK edges) → global satellites (Support, Feed, PrepMethod) → Catalyst (with role-typed metal edges, `SUPPORTED_ON`, `PREPARED_BY`) → TestCondition → Experiment → Provenance sidecars via `HAS_PROVENANCE`. Edge properties (`loading_wt_pct`) MERGEd atomically with edges. All three version stamps written at MERGE time.
 
