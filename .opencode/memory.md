@@ -2,43 +2,44 @@
 
 ## Where We Left Off
 
-Completed **GRAPH_LOADING** (stage 7 of 12). All 293 tests passing (255 existing + 38 new loading tests). Next stage is **VALIDATION_QC** (stage 8).
+Completed **VALIDATION_QC** (stage 8 of 12). All 348 tests passing (293 existing + 55 new QC tests). Next stage is **EMBEDDING_LAYER** (stage 9).
 
 ## What Was Done This Session
 
-- Built `src/loading/cypher.py` — Cypher query templates for all 13 node labels (Element, Paper, ParsedBlock, Support, FeedComposition, PreparationMethod, Catalyst, Reactor, TestCondition, Experiment, Characterization, Provenance, Author) and 11 edge types (WROTE, HAS_BLOCK, HAS_ACTIVE_METAL, HAS_PROMOTER, HAS_DOPANT, SUPPORTED_ON, PREPARED_BY, USES_CATALYST, MEASURED_UNDER, REPORTED_IN, HAS_FEED, TESTED_IN, HAS_PROVENANCE). Also includes `load_element_vocab()` helper to load `vocab/elements.yaml` and `ROLE_EDGE_LABEL` mapping (active→HAS_ACTIVE_METAL, promoter→HAS_PROMOTER, dopant→HAS_DOPANT).
-- Built `src/loading/loader.py` — `GraphLoader` class with `load_paper()` and `load_batch()`. Idempotent MERGE keyed on `{id: $id}` with per-label constraints. Load order: Elements (from catalyst metals, vocab-backed, deduplicated) → Paper → ParsedBlocks → global satellites (Support, Feed, PrepMethod) → Catalysts (metal edges + SUPPORTED_ON + PREPARED_BY) → Reactors → TestConditions (HAS_FEED, TESTED_IN, REPORTED_IN) → Experiments (USES_CATALYST, MEASURED_UNDER, REPORTED_IN) → Characterizations → Provenance sidecars (HAS_PROVENANCE). Provenance pointers aggregated into 1:1 sidecar nodes (max confidence, worst status, combined source_location). All three version stamps written at MERGE time. Feed components stored as JSON. Edge properties (loading_wt_pct) MERGEd atomically.
-- Built `src/loading/__init__.py` — Public API exports `GraphLoader`.
-- Wrote 38 tests in `tests/unit/test_loading.py` — covering element vocabulary loading (4 tests), role edge labels (1 test), receipt generation (2 tests), merge statistics (2 tests), query correctness (10 tests), parsed blocks (2 tests), multi-metal catalysts (1 test), batch loading (2 tests), idempotency (1 test), version stamps (1 test), edge properties (2 tests), feed components JSON (1 test), provenance materialization (2 tests), empty entities (2 tests), multiple experiments (1 test), element creation (3 tests).
+- Built `src/qc/cypher.py` — Cypher fetch queries for QC validation: `FETCH_CATALYSTS_WITH_METALS`, `FETCH_CATALYSTS_SUPPORTED_ON`, `FETCH_EXPERIMENTS`, `FETCH_TEST_CONDITIONS`, `FETCH_PROVENANCE`, `FETCH_FACT_NODES`, `FETCH_VERSION_STAMPS`.
+- Built `src/qc/checks.py` — 15 check functions operating on plain data dicts:
+  - **Range checks**: `check_loading_ranges`, `check_selectivity_ranges`, `check_conversion_ranges`, `check_yield_ranges`, `check_dispersion_ranges`
+  - **Coherence checks**: `check_selectivity_sums`, `check_metal_loading_sums`, `check_feed_sums`
+  - **Completeness checks**: `check_catalyst_has_active_metal`, `check_catalyst_supported_on`, `check_experiment_has_temperature`, `check_experiment_linked_testcondition`, `check_fact_nodes_have_provenance`
+  - **Space-velocity**: `check_space_velocity_values`
+  - **Version-integrity**: `check_version_stamps`
+- Built `src/qc/qc.py` — `QCRunner` class with `run_paper(receipt) → (QCReport, list[ReviewQueueEntry])`. Orchestrates Neo4j fetch, runs all checks, builds report, identifies review queue entries from provenance status/confidence and check failures.
+- Built `src/qc/__init__.py` — Public API exports `QCRunner`.
+- Wrote 55 tests in `tests/unit/test_qc.py` — covering all 15 check functions (43 tests) and the QCRunner orchestrator (12 tests: empty graph, all checks run, failing checks, review entries for low confidence/extraction_failed/ambiguous, custom config, doi_slug propagation, version stamp checks).
 
 ## Design Decisions
 
-- **Element auto-creation** — Element nodes are created on-the-fly from catalyst metals, backed by `vocab/elements.yaml`. Unknown elements are logged as warnings and skipped. Deduplication within a single paper load via `seen` set.
-- **`SET n += $props`** — Properties set via `+=` to merge into existing node properties rather than replacing all, ensuring idempotent re-load preserves extra properties.
-- **Provenance aggregation** — Multiple `ProvenancePointer`s on one entity are collapsed into a single `Provenance` sidecar node. Confidence = max across pointers. Status = worst priority. Source location = JSON list of block references when >1 pointer, else simple `{block_id}:[{start}..{end})` format.
-- **Feed components as JSON** — `FeedComposition.components` stored as `components_json` string property on the Neo4j node, not as sub-nodes.
-- **Cypher templating** — Used `str.replace()` for dynamic labels (edge type, source label) instead of `str.format()` to avoid conflicts with `{id: $id}` Cypher syntax.
+- **Check functions are pure** — Accept plain data dicts (from Cypher results), return `CheckResult` lists. No Neo4j dependency in check logic. This makes unit testing trivial with mock data.
+- **QCRunner handles Neo4j** — The orchestrator executes Cypher queries, transforms results into dicts, and passes them to check functions. Tests mock Neo4j at the session level.
+- **Review queue mapping** — `_check_name_to_reason()` uses explicit sets for range, coherence, and completeness check names rather than substring matching, preventing false positives.
+- **Feed components parsed from JSON** — `check_feed_sums` parses `components_json` from the TestCondition record (stored as JSON string in Neo4j by GraphLoader), handling JSON decode errors gracefully.
+- **Catalyst support_id merged from two queries** — `FETCH_CATALYSTS_WITH_METALS` returns support_id from the Catalyst node, but `FETCH_CATALYSTS_SUPPORTED_ON` confirms the SUPPORTED_ON edge. QCRunner merges both for completeness checks.
 
 ## Uncommitted Changes
 
-**New files:** `src/loading/__init__.py`, `src/loading/cypher.py`, `src/loading/loader.py`, `tests/unit/test_loading.py`
+**New files:** `src/qc/__init__.py`, `src/qc/cypher.py`, `src/qc/checks.py`, `src/qc/qc.py`, `tests/unit/test_qc.py`
 
-**Modified files:** `docs/plan.md` (marked stage 7 ✅), `.opencode/memory.md`
+**Modified files:** `docs/plan.md` (marked stage 8 ✅), `.opencode/memory.md`
 
-**→ Commit these before starting VALIDATION_QC.**
+**→ Commit these before starting EMBEDDING_LAYER.**
 
-## Next Stage: VALIDATION_QC (stage 8)
+## Next Stage: EMBEDDING_LAYER (stage 9)
 
-**Inputs:** Neo4j graph + `data/loaded/{doi_slug}.load_receipt.json` (LoadReceipt)
-**Outputs:** `data/qc/{doi_slug}.qc.json` (QCReport) + append to `data/registry/review_queue.jsonl`
-
-Key work items:
-1. **Range checks** per canonical-unit table.
-2. **Coherence checks** — selectivity sums ≈ 100%, metal loadings ≤ 100%, feed sums ≈ 100%.
-3. **Completeness checks** — every Catalyst has ≥1 HAS_ACTIVE_METAL and exactly one SUPPORTED_ON; every Experiment has T + linked TestCondition; every fact-bearing node has a HAS_PROVENANCE sidecar.
-4. **Space-velocity consistency checks**.
-5. **Version-integrity checks**.
-6. **Human review queue** — populated from Provenance where status ∈ {extraction_failed, ambiguous}, confidence below threshold, or range check failed.
+**Key work items:**
+1. Three embedding targets: Paper (title + abstract), TestCondition (narrative summary), ParsedBlock (every block independently).
+2. Compositional embeddings on Catalyst nodes via role-typed metal edges + SUPPORTED_ON.
+3. Neo4j 5.x vector indexes keyed on deterministic node IDs.
+4. Embedding model version tracked alongside `extraction_version`.
 
 ## Relevant File Paths
 
@@ -57,6 +58,9 @@ src/resolution/dedup.py         — ExactDedup + FuzzyDedup
 src/resolution/resolve.py       — resolve() + resolve_batch() orchestrators
 src/loading/cypher.py           — Cypher query templates + element vocab loader
 src/loading/loader.py           — GraphLoader (idempotent Neo4j MERGE)
+src/qc/cypher.py                — Cypher fetch queries for QC validation
+src/qc/checks.py                — 15 check functions (range/coherence/completeness/SV/version)
+src/qc/qc.py                    — QCRunner orchestrator (run_paper → QCReport + ReviewQueueEntry)
 schemas/ids.py                  — Deterministic ID functions
 schemas/versions.py             — Version stamps
 vocab/units.yaml                — Unit conversion rules
@@ -65,5 +69,5 @@ vocab/prep_methods.yaml         — Prep method canonical names
 vocab/elements.yaml             — Element canonical vocabulary (periodic table)
 configs/default.yaml            — Pipeline config (model, paths, validation thresholds)
 docs/interface_contracts.md     — Inter-stage artifact specs
-docs/plan.md                    — Project plan (mark stage 7 ✅)
+docs/plan.md                    — Project plan (mark stage 8 ✅)
 ```

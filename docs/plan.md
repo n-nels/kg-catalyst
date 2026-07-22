@@ -15,8 +15,8 @@ Extract a queryable,ML-ready knowledge graph of hydrogen-selective catalytic red
 ## Pipeline Flow
 
 ```
-✅ SCHEMA_DEFINITION → ✅ CORPUS_INGESTION → ✅ DOCUMENT_PARSING → ✅ EXTRACTION_PIPELINE → ✅ NORMALIZATION_LAYER → ✅ ENTITY_RESOLUTION → ✅ GRAPH_LOADING
-    → VALIDATION_QC → { EMBEDDING_LAYER, RETRIEVAL_INTERFACE, ML_EXPORT }
+✅ SCHEMA_DEFINITION → ✅ CORPUS_INGESTION → ✅ DOCUMENT_PARSING → ✅ EXTRACTION_PIPELINE → ✅ NORMALIZATION_LAYER → ✅ ENTITY_RESOLUTION → ✅ GRAPH_LOADING → ✅ VALIDATION_QC
+    → { EMBEDDING_LAYER, RETRIEVAL_INTERFACE, ML_EXPORT }
 
 ORCHESTRATION spans all stages.
 ```
@@ -37,7 +37,7 @@ ORCHESTRATION spans all stages.
 
 7. ✅ **GRAPH_LOADING** — Idempotent Cypher `MERGE` keyed on deterministic `id` with per-label uniqueness constraints. Load order: Element canonical vocabulary → Paper → ParsedBlocks (with HAS_BLOCK edges) → global satellites (Support, Feed, PrepMethod) → Catalyst (with role-typed metal edges, `SUPPORTED_ON`, `PREPARED_BY`) → TestCondition → Experiment → Provenance sidecars via `HAS_PROVENANCE`. Edge properties (`loading_wt_pct`) MERGEd atomically with edges. All three version stamps written at MERGE time.
 
-8. **VALIDATION_QC** — Range checks per canonical-unit table. Coherence checks (selectivity sums ≈ 100%, metal loadings≤ 100%, feed sums ≈ 100%). Completeness checks (every Catalyst has ≥1 `HAS_ACTIVE_METAL` and exactly one `SUPPORTED_ON`; every Experiment has T + linked TestCondition; every fact-bearing node has a `HAS_PROVENANCE` sidecar). Space-velocity consistency checks. Version-integrity checks. Human review queue populated from Provenance where `status ∈ {extraction_failed,ambiguous}`, confidence below threshold, or range check failed.
+8. ✅ **VALIDATION_QC** — Range checks per canonical-unit table. Coherence checks (selectivity sums ≈ 100%, metal loadings≤ 100%, feed sums ≈ 100%). Completeness checks (every Catalyst has ≥1 `HAS_ACTIVE_METAL` and exactly one `SUPPORTED_ON`; every Experiment has T + linked TestCondition; every fact-bearing node has a `HAS_PROVENANCE` sidecar). Space-velocity consistency checks. Version-integrity checks. Human review queue populated from Provenance where `status ∈ {extraction_failed,ambiguous}`, confidence below threshold, or range check failed.
 
 9. **EMBEDDING_LAYER** — Three embedding targets: Paper (title + abstract; fallback to first-section text when abstract null), TestCondition (narrative summary from linked entities), andParsedBlock (every parsed text block embedded independently to support narrative retrieval over source text). Compositional embeddings on Catalyst nodes via role-typed metal edges + `SUPPORTED_ON`. Neo4j5.x vector indexes keyed on deterministic node IDs. Embedding model version tracked alongside `extraction_version`.
 
