@@ -8,12 +8,22 @@ versions:
   schema_version: "0.1.0"
   canonicalization_version: "0.1.0"
   extraction_version: "0.1.0"
+  embedding_version: "0.1.0"
 
 llm:
   model_name: openai/gpt-4o  # LiteLLM format: {provider}/{model}
   temperature: 0.1
   top_p: 0.95
   max_tokens: 4096
+
+embedding:
+  model_name: openai/text-embedding-3-small  # LiteLLM format: {provider}/{model}
+  dimensions: 1536
+  batch_size: 64
+  narrative_summary_template: |
+    {catalyst_name}: supported on {support}, with {metals_desc},
+    tested at {temperature}°C, {pressure} bar, {sv_desc},
+    feed: {feed_desc}.
 
 paths:
   data_root: data
@@ -24,6 +34,7 @@ paths:
   resolved_dir: data/resolved
   loaded_dir: data/loaded
   qc_dir: data/qc
+  embeddings_dir: data/embeddings
   registry_dir: data/registry
 
 neo4j:

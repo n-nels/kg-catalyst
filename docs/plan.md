@@ -15,8 +15,8 @@ Extract a queryable,ML-ready knowledge graph of hydrogen-selective catalytic red
 ## Pipeline Flow
 
 ```
-✅ SCHEMA_DEFINITION → ✅ CORPUS_INGESTION → ✅ DOCUMENT_PARSING → ✅ EXTRACTION_PIPELINE → ✅ NORMALIZATION_LAYER → ✅ ENTITY_RESOLUTION → ✅ GRAPH_LOADING → ✅ VALIDATION_QC
-    → { EMBEDDING_LAYER, RETRIEVAL_INTERFACE, ML_EXPORT }
+✅ SCHEMA_DEFINITION → ✅ CORPUS_INGESTION → ✅ DOCUMENT_PARSING → ✅ EXTRACTION_PIPELINE → ✅ NORMALIZATION_LAYER → ✅ ENTITY_RESOLUTION → ✅ GRAPH_LOADING → ✅ VALIDATION_QC → ✅ EMBEDDING_LAYER
+    → { RETRIEVAL_INTERFACE, ML_EXPORT }
 
 ORCHESTRATION spans all stages.
 ```
@@ -39,7 +39,7 @@ ORCHESTRATION spans all stages.
 
 8. ✅ **VALIDATION_QC** — Range checks per canonical-unit table. Coherence checks (selectivity sums ≈ 100%, metal loadings≤ 100%, feed sums ≈ 100%). Completeness checks (every Catalyst has ≥1 `HAS_ACTIVE_METAL` and exactly one `SUPPORTED_ON`; every Experiment has T + linked TestCondition; every fact-bearing node has a `HAS_PROVENANCE` sidecar). Space-velocity consistency checks. Version-integrity checks. Human review queue populated from Provenance where `status ∈ {extraction_failed,ambiguous}`, confidence below threshold, or range check failed.
 
-9. **EMBEDDING_LAYER** — Three embedding targets: Paper (title + abstract; fallback to first-section text when abstract null), TestCondition (narrative summary from linked entities), andParsedBlock (every parsed text block embedded independently to support narrative retrieval over source text). Compositional embeddings on Catalyst nodes via role-typed metal edges + `SUPPORTED_ON`. Neo4j5.x vector indexes keyed on deterministic node IDs. Embedding model version tracked alongside `extraction_version`.
+9. ✅ **EMBEDDING_LAYER** — Three embedding targets: Paper (title + abstract; fallback to first-section text when abstract null), TestCondition (narrative summary from linked entities), andParsedBlock (every parsed text block embedded independently to support narrative retrieval over source text). Compositional embeddings on Catalyst nodes via role-typed metal edges + `SUPPORTED_ON`. Neo4j5.x vector indexes keyed on deterministic node IDs. Embedding model version tracked alongside `extraction_version`.
 
 10. **RETRIEVAL_INTERFACE** — Dual-strategy retrieval serving complementary query shapes. Structured (GraphRAG) path: NL query → semantic match on Paper/TestCondition embeddings → Cypher traversal to Experiment nodes for quantitative filtering in canonical units; element-level queries via single-hop traversals. Narrative (traditional RAG) path: NL query → semantic match on ParsedBlock embeddings → ranked text chunks with provenance. Query router (LLM classifier or heuristic on question shape + presence of quantitative constraints) selects strategy per query; hybrid queries invoke both paths. Results in either path optionally join Provenance sidecars to surface confidence, source location, raw values, version stamps.
 

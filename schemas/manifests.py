@@ -89,3 +89,21 @@ class QCReport(BaseModel):
     completeness_checks: list[CheckResult] = Field(default_factory=list)
     passed: bool = Field(description="True only if all checks passed")
     wall_time_s: Optional[float] = None
+
+
+class EmbeddingReceipt(BaseModel):
+    """EMBEDDING_LAYER output — one per paper.
+
+    Records embedding statistics after vector generation and Neo4j write-back.
+    """
+
+    paper_id: str
+    doi_slug: str
+    papers_embedded: int = 0
+    test_conditions_embedded: int = 0
+    parsed_blocks_embedded: int = 0
+    catalysts_embedded: int = 0
+    model_name: str = Field(description="LiteLLM embedding model name")
+    dimensions: int = Field(description="Vector dimensions")
+    embedding_version: str
+    wall_time_s: Optional[float] = None

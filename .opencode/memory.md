@@ -2,44 +2,56 @@
 
 ## Where We Left Off
 
-Completed **VALIDATION_QC** (stage 8 of 12). All 348 tests passing (293 existing + 55 new QC tests). Next stage is **EMBEDDING_LAYER** (stage 9).
+Completed **EMBEDDING_LAYER** (stage 9 of 12). All 389 tests passing (293 existing + 55 QC tests + 41 new embedding tests). Next stage is **RETRIEVAL_INTERFACE** (stage 10).
 
 ## What Was Done This Session
 
-- Built `src/qc/cypher.py` — Cypher fetch queries for QC validation: `FETCH_CATALYSTS_WITH_METALS`, `FETCH_CATALYSTS_SUPPORTED_ON`, `FETCH_EXPERIMENTS`, `FETCH_TEST_CONDITIONS`, `FETCH_PROVENANCE`, `FETCH_FACT_NODES`, `FETCH_VERSION_STAMPS`.
-- Built `src/qc/checks.py` — 15 check functions operating on plain data dicts:
-  - **Range checks**: `check_loading_ranges`, `check_selectivity_ranges`, `check_conversion_ranges`, `check_yield_ranges`, `check_dispersion_ranges`
-  - **Coherence checks**: `check_selectivity_sums`, `check_metal_loading_sums`, `check_feed_sums`
-  - **Completeness checks**: `check_catalyst_has_active_metal`, `check_catalyst_supported_on`, `check_experiment_has_temperature`, `check_experiment_linked_testcondition`, `check_fact_nodes_have_provenance`
-  - **Space-velocity**: `check_space_velocity_values`
-  - **Version-integrity**: `check_version_stamps`
-- Built `src/qc/qc.py` — `QCRunner` class with `run_paper(receipt) → (QCReport, list[ReviewQueueEntry])`. Orchestrates Neo4j fetch, runs all checks, builds report, identifies review queue entries from provenance status/confidence and check failures.
-- Built `src/qc/__init__.py` — Public API exports `QCRunner`.
-- Wrote 55 tests in `tests/unit/test_qc.py` — covering all 15 check functions (43 tests) and the QCRunner orchestrator (12 tests: empty graph, all checks run, failing checks, review entries for low confidence/extraction_failed/ambiguous, custom config, doi_slug propagation, version stamp checks).
+- Built `src/embeddings/cypher.py` — Cypher queries for embedding pipeline:
+  - **Fetch queries**: `FETCH_PAPER`, `FETCH_FIRST_BLOCK`, `FETCH_TEST_CONDITIONS`, `FETCH_TEST_CONDITION_CATALYST`, `FETCH_TEST_CONDITION_FEED`, `FETCH_PARSED_BLOCKS`, `FETCH_CATALYSTS_WITH_METALS`
+  - **Set queries**: `SET_PAPER_EMBEDDING`, `SET_TEST_CONDITION_EMBEDDING`, `SET_PARSED_BLOCK_EMBEDDING`, `SET_CATALYST_EMBEDDING` — write embedding vectors onto existing nodes
+  - **Index queries**: `CREATE_VECTOR_INDEX`, `DROP_VECTOR_INDEX` — Neo4j 5.x vector index management
+- Built `src/embeddings/text.py` — Pure text composition functions (no Neo4j dependency):
+  - `compose_paper_text(paper, first_block_text)` — title + abstract, fallback to first-section text
+  - `compose_testcondition_text(tc, catalyst, feed)` — narrative summary from linked entities (catalyst name, support, metals, conditions, feed composition)
+  - `compose_parsedblock_text(block)` — raw block text for narrative retrieval
+  - `compose_catalyst_text(catalyst)` — compositional description from role-typed metal edges + SUPPORTED_ON
+- Built `src/embeddings/embed.py` — `EmbeddingRunner` class with `run_paper(paper_id, doi_slug) → EmbeddingReceipt`. Orchestrates all four embedding targets, calls LiteLLM embedding API (or injectable `embed_fn` for testing), writes vectors back to Neo4j. Includes `ensure_indexes()` for vector index creation.
+- Built `src/embeddings/__init__.py` — Public API exports `EmbeddingRunner`.
+- Added `EmbeddingReceipt` model to `schemas/manifests.py` — tracks paper_id, doi_slug, counts per target, model_name, dimensions, embedding_version, wall_time_s.
+- Added `EMBEDDING_VERSION = "0.1.0"` to `schemas/versions.py`.
+- Updated `configs/default.yaml` — added `embedding` section (model_name, dimensions, batch_size, narrative_summary_template) and `embeddings_dir` to paths.
+- Wrote 41 tests in `tests/unit/test_embeddings.py`:
+  - **Text composition** (24 tests): `TestComposePaperText` (6), `TestComposeTestconditionText` (9), `TestComposeParsedblockText` (3), `TestComposeCatalystText` (6)
+  - **EmbeddingRunner orchestrator** (12 tests): empty graph, paper embedding, abstract fallback, test conditions, parsed blocks, empty blocks skipped, catalysts, full pipeline, write verification, custom config, multiple TCs, TC without catalyst/feed
+  - **ensure_indexes** (1 test): verifies 4 vector indexes created
+  - **EmbeddingReceipt model** (2 tests): construction and defaults
 
 ## Design Decisions
 
-- **Check functions are pure** — Accept plain data dicts (from Cypher results), return `CheckResult` lists. No Neo4j dependency in check logic. This makes unit testing trivial with mock data.
-- **QCRunner handles Neo4j** — The orchestrator executes Cypher queries, transforms results into dicts, and passes them to check functions. Tests mock Neo4j at the session level.
-- **Review queue mapping** — `_check_name_to_reason()` uses explicit sets for range, coherence, and completeness check names rather than substring matching, preventing false positives.
-- **Feed components parsed from JSON** — `check_feed_sums` parses `components_json` from the TestCondition record (stored as JSON string in Neo4j by GraphLoader), handling JSON decode errors gracefully.
-- **Catalyst support_id merged from two queries** — `FETCH_CATALYSTS_WITH_METALS` returns support_id from the Catalyst node, but `FETCH_CATALYSTS_SUPPORTED_ON` confirms the SUPPORTED_ON edge. QCRunner merges both for completeness checks.
+- **Text composition is pure** — Like QC check functions, text composition functions accept plain data dicts and return strings. No Neo4j dependency. This makes unit testing trivial with mock data.
+- **EmbeddingRunner handles Neo4j** — The orchestrator executes Cypher queries to fetch node data, passes results to text composition functions, calls the embedding API, and writes vectors back via SET queries. Tests inject a mock `embed_fn` instead of calling the API.
+- **LiteLLM for embeddings** — Uses `litellm.embedding()` (same dependency as extraction), consistent with the provider-agnostic `{provider}/{model}` format. No new dependencies needed.
+- **Injectable embed_fn** — `EmbeddingRunner` accepts an optional `embed_fn: (list[str]) → list[list[float]]` for testing. Production path uses LiteLLM.
+- **Catalyst embeddings are global scope** — Catalyst nodes are embedded once (across all papers) since they're deduped at ENTITY_RESOLUTION. The runner fetches all catalysts, not paper-scoped ones.
+- **Vector indexes use cosine similarity** — Standard for semantic search over text embeddings.
+- **Mock session uses dispatch-based routing** — Test helper `_EmbeddingMockSession` routes queries by content keywords rather than the substring matching used in QC tests, avoiding false-positive keyword collisions.
 
 ## Uncommitted Changes
 
-**New files:** `src/qc/__init__.py`, `src/qc/cypher.py`, `src/qc/checks.py`, `src/qc/qc.py`, `tests/unit/test_qc.py`
+**New files:** `src/embeddings/__init__.py`, `src/embeddings/cypher.py`, `src/embeddings/text.py`, `src/embeddings/embed.py`, `tests/unit/test_embeddings.py`
 
-**Modified files:** `docs/plan.md` (marked stage 8 ✅), `.opencode/memory.md`
+**Modified files:** `docs/plan.md` (marked stage 9 ✅), `.opencode/memory.md`, `schemas/manifests.py` (added EmbeddingReceipt), `schemas/versions.py` (added EMBEDDING_VERSION), `configs/default.yaml` (added embedding section + embeddings_dir)
 
-**→ Commit these before starting EMBEDDING_LAYER.**
+**→ Commit these before starting RETRIEVAL_INTERFACE.**
 
-## Next Stage: EMBEDDING_LAYER (stage 9)
+## Next Stage: RETRIEVAL_INTERFACE (stage 10)
 
 **Key work items:**
-1. Three embedding targets: Paper (title + abstract), TestCondition (narrative summary), ParsedBlock (every block independently).
-2. Compositional embeddings on Catalyst nodes via role-typed metal edges + SUPPORTED_ON.
-3. Neo4j 5.x vector indexes keyed on deterministic node IDs.
-4. Embedding model version tracked alongside `extraction_version`.
+1. Dual-strategy retrieval: Structured (GraphRAG) path and Narrative (traditional RAG) path.
+2. Query router selects strategy per query (LLM classifier or heuristic).
+3. Structured path: NL query → semantic match on Paper/TestCondition embeddings → Cypher traversal to Experiment nodes.
+4. Narrative path: NL query → semantic match on ParsedBlock embeddings → ranked text chunks with provenance.
+5. Results optionally join Provenance sidecars for confidence, source location, raw values.
 
 ## Relevant File Paths
 
@@ -61,13 +73,16 @@ src/loading/loader.py           — GraphLoader (idempotent Neo4j MERGE)
 src/qc/cypher.py                — Cypher fetch queries for QC validation
 src/qc/checks.py                — 15 check functions (range/coherence/completeness/SV/version)
 src/qc/qc.py                    — QCRunner orchestrator (run_paper → QCReport + ReviewQueueEntry)
+src/embeddings/cypher.py        — Cypher fetch/set queries for embedding pipeline
+src/embeddings/text.py          — Pure text composition functions (4 targets)
+src/embeddings/embed.py         — EmbeddingRunner orchestrator (run_paper → EmbeddingReceipt)
 schemas/ids.py                  — Deterministic ID functions
-schemas/versions.py             — Version stamps
+schemas/versions.py             — Version stamps (includes EMBEDDING_VERSION)
 vocab/units.yaml                — Unit conversion rules
 vocab/supports.yaml             — Support canonical names
 vocab/prep_methods.yaml         — Prep method canonical names
 vocab/elements.yaml             — Element canonical vocabulary (periodic table)
-configs/default.yaml            — Pipeline config (model, paths, validation thresholds)
+configs/default.yaml            — Pipeline config (model, paths, validation, embedding)
 docs/interface_contracts.md     — Inter-stage artifact specs
-docs/plan.md                    — Project plan (mark stage 8 ✅)
+docs/plan.md                    — Project plan (mark stage 9 ✅)
 ```
