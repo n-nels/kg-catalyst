@@ -15,8 +15,8 @@ Extract a queryable,ML-ready knowledge graph of hydrogen-selective catalytic red
 ## Pipeline Flow
 
 ```
-✅ SCHEMA_DEFINITION → ✅ CORPUS_INGESTION → ✅ DOCUMENT_PARSING → ✅ EXTRACTION_PIPELINE → ✅ NORMALIZATION_LAYER → ✅ ENTITY_RESOLUTION → ✅ GRAPH_LOADING → ✅ VALIDATION_QC → ✅ EMBEDDING_LAYER
-    → { RETRIEVAL_INTERFACE, ML_EXPORT }
+✅ SCHEMA_DEFINITION → ✅ CORPUS_INGESTION → ✅ DOCUMENT_PARSING → ✅ EXTRACTION_PIPELINE → ✅ NORMALIZATION_LAYER → ✅ ENTITY_RESOLUTION → ✅ GRAPH_LOADING → ✅ VALIDATION_QC → ✅ EMBEDDING_LAYER → ✅ RETRIEVAL_INTERFACE
+    → { ML_EXPORT }
 
 ORCHESTRATION spans all stages.
 ```
@@ -41,7 +41,7 @@ ORCHESTRATION spans all stages.
 
 9. ✅ **EMBEDDING_LAYER** — Three embedding targets: Paper (title + abstract; fallback to first-section text when abstract null), TestCondition (narrative summary from linked entities), andParsedBlock (every parsed text block embedded independently to support narrative retrieval over source text). Compositional embeddings on Catalyst nodes via role-typed metal edges + `SUPPORTED_ON`. Neo4j5.x vector indexes keyed on deterministic node IDs. Embedding model version tracked alongside `extraction_version`.
 
-10. **RETRIEVAL_INTERFACE** — Dual-strategy retrieval serving complementary query shapes. Structured (GraphRAG) path: NL query → semantic match on Paper/TestCondition embeddings → Cypher traversal to Experiment nodes for quantitative filtering in canonical units; element-level queries via single-hop traversals. Narrative (traditional RAG) path: NL query → semantic match on ParsedBlock embeddings → ranked text chunks with provenance. Query router (LLM classifier or heuristic on question shape + presence of quantitative constraints) selects strategy per query; hybrid queries invoke both paths. Results in either path optionally join Provenance sidecars to surface confidence, source location, raw values, version stamps.
+10. ✅ **RETRIEVAL_INTERFACE** — Dual-strategy retrieval serving complementary query shapes. Structured (GraphRAG) path: embed query → vector search on Paper + TestCondition indexes → Cypher traversal to Experiment nodes with catalyst, support, feed, and performance data, with optional Provenance sidecar joins. Narrative (RAG) path: embed query → vector search on ParsedBlock index → ranked text chunks with section and paper metadata. Heuristic query router classifies by quantitative patterns, catalyst formulas, and domain keywords; routes to structured, narrative, or hybrid strategy. `RetrievalEngine` in `src/retrieval/` with injectable `embed_fn` for testability. 50 unit tests with mocked Neo4j.
 
 11. **ML_EXPORT** — Flat feature table via Cypher joining Experiment → TestCondition → Catalyst (metal loadings unpacked from role-typed edges), Support, FeedComposition, PreparationMethod. All numerics in canonical units. One row per Experiment (~6,000 rows). Optional Provenance join exposes per-field confidence as sample weights. Version stamps available as filter columns.
 

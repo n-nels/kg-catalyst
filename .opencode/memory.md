@@ -1,59 +1,91 @@
-# Session Notes — 2026-07-22
+# Session Notes — 2026-07-28
 
 ## Where We Left Off
 
-Completed **EMBEDDING_LAYER** (stage 9 of 12). All 389 tests passing (293 existing + 55 QC tests + 41 new embedding tests). Next stage is **RETRIEVAL_INTERFACE** (stage 10).
+Completed **RETRIEVAL_INTERFACE** (stage 10 of 12). 431 tests passing (293 existing + 55 QC + 41 embedding + 50 retrieval). Pre-existing: 8 extraction tests fail due to missing `litellm` dependency (unrelated). Next stage is **ML_EXPORT** (stage 11).
 
 ## What Was Done This Session
 
-- Built `src/embeddings/cypher.py` — Cypher queries for embedding pipeline:
-  - **Fetch queries**: `FETCH_PAPER`, `FETCH_FIRST_BLOCK`, `FETCH_TEST_CONDITIONS`, `FETCH_TEST_CONDITION_CATALYST`, `FETCH_TEST_CONDITION_FEED`, `FETCH_PARSED_BLOCKS`, `FETCH_CATALYSTS_WITH_METALS`
-  - **Set queries**: `SET_PAPER_EMBEDDING`, `SET_TEST_CONDITION_EMBEDDING`, `SET_PARSED_BLOCK_EMBEDDING`, `SET_CATALYST_EMBEDDING` — write embedding vectors onto existing nodes
-  - **Index queries**: `CREATE_VECTOR_INDEX`, `DROP_VECTOR_INDEX` — Neo4j 5.x vector index management
-- Built `src/embeddings/text.py` — Pure text composition functions (no Neo4j dependency):
-  - `compose_paper_text(paper, first_block_text)` — title + abstract, fallback to first-section text
-  - `compose_testcondition_text(tc, catalyst, feed)` — narrative summary from linked entities (catalyst name, support, metals, conditions, feed composition)
-  - `compose_parsedblock_text(block)` — raw block text for narrative retrieval
-  - `compose_catalyst_text(catalyst)` — compositional description from role-typed metal edges + SUPPORTED_ON
-- Built `src/embeddings/embed.py` — `EmbeddingRunner` class with `run_paper(paper_id, doi_slug) → EmbeddingReceipt`. Orchestrates all four embedding targets, calls LiteLLM embedding API (or injectable `embed_fn` for testing), writes vectors back to Neo4j. Includes `ensure_indexes()` for vector index creation.
-- Built `src/embeddings/__init__.py` — Public API exports `EmbeddingRunner`.
-- Added `EmbeddingReceipt` model to `schemas/manifests.py` — tracks paper_id, doi_slug, counts per target, model_name, dimensions, embedding_version, wall_time_s.
-- Added `EMBEDDING_VERSION = "0.1.0"` to `schemas/versions.py`.
-- Updated `configs/default.yaml` — added `embedding` section (model_name, dimensions, batch_size, narrative_summary_template) and `embeddings_dir` to paths.
-- Wrote 41 tests in `tests/unit/test_embeddings.py`:
-  - **Text composition** (24 tests): `TestComposePaperText` (6), `TestComposeTestconditionText` (9), `TestComposeParsedblockText` (3), `TestComposeCatalystText` (6)
-  - **EmbeddingRunner orchestrator** (12 tests): empty graph, paper embedding, abstract fallback, test conditions, parsed blocks, empty blocks skipped, catalysts, full pipeline, write verification, custom config, multiple TCs, TC without catalyst/feed
-  - **ensure_indexes** (1 test): verifies 4 vector indexes created
-  - **EmbeddingReceipt model** (2 tests): construction and defaults
+- Built `src/retrieval/models.py` — Pydantic result models:
+  - `StructuredResult`: experiment-level results with catalyst, support, feed, performance data, provenance, and match source (paper/testcondition)
+  - `NarrativeResult`: text chunks from ParsedBlock vector search with section and paper metadata
+  - `SearchProvenance`: optional provenance sidecar info
+  - `SearchResponse`: top-level response with query, strategy, both result lists, wall time
+
+- Built `src/retrieval/cypher.py` — Cypher queries for dual-path retrieval:
+  - `SEARCH_PAPER_EMBEDDING`: vector search on Paper index → traverse to Experiments via REPORTED_IN, USES_CATALYST, MEASURED_UNDER, SUPPORTED_ON, HAS_FEED, HAS_PROVENANCE
+  - `SEARCH_TESTCONDITION_EMBEDDING`: vector search on TestCondition index → traverse to Experiments via MEASURED_UNDER
+  - `SEARCH_PARSEDBLOCK_EMBEDDING`: vector search on ParsedBlock index → text chunks with paper metadata
+  - `LOOKUP_CATALYST_BY_ELEMENT`: direct element-level graph query (no embedding needed)
+  - Metal descriptions built in Python (no APOC dependency)
+
+- Built `src/retrieval/router.py` — Heuristic query router:
+  - Regex for quantitative patterns (comparisons, numbers+units, percentages, ranges)
+  - Catalyst formula pattern (e.g., "Pt/TiO2", "5%Pt/CeO2")
+  - Word-boundary regex for short element symbols (avoiding false matches like "ni" in "mechanism", "cr" in "describe")
+  - Separate phrase matching for longer structured/narrative keywords
+  - Returns "structured", "narrative", or "hybrid" strategy
+
+- Built `src/retrieval/engine.py` — `RetrievalEngine` orchestrator:
+  - `search(query, top_k) → SearchResponse`: route + execute + combine
+  - `search_structured(query, top_k) → list[StructuredResult]`: embeds query, searches both Paper + TestCondition indexes, deduplicates by experiment_id
+  - `search_narrative(query, top_k) → list[NarrativeResult]`: embeds query, searches ParsedBlock index
+  - Injectable `embed_fn` for testing (same pattern as `EmbeddingRunner`)
+  - Injectable `route_fn` for custom routing logic
+  - Python builders for metal descriptions and feed descriptions from Neo4j record data
+
+- Updated `src/retrieval/__init__.py` — Public API exports `RetrievalEngine`, result models, `route()`
+
+- Wrote 50 tests in `tests/unit/test_retrieval.py`:
+  - **Model construction and defaults** (12 tests): `SearchProvenance`, `StructuredResult`, `NarrativeResult`, `SearchResponse`
+  - **Helper builders** (7 tests): metal descriptions, feed descriptions, provenance extraction, `_record_to_structured`
+  - **Query router** (12 tests): empty query, quantitative, catalyst pattern, narrative keywords, catalyst pattern trumps narrative, element words, structured keywords alone, generic hybrid, element symbols, SCR keywords, narrative alone, mixed signals
+  - **RetrievalEngine** (19 tests): empty results, no embed_fn, paper index, both indexes with dedup, multiple results, full record, null experiment skipped, narrative blocks, empty blocks skipped, top-k, strategy routing (structured/narrative/hybrid), query preservation, wall time
 
 ## Design Decisions
 
-- **Text composition is pure** — Like QC check functions, text composition functions accept plain data dicts and return strings. No Neo4j dependency. This makes unit testing trivial with mock data.
-- **EmbeddingRunner handles Neo4j** — The orchestrator executes Cypher queries to fetch node data, passes results to text composition functions, calls the embedding API, and writes vectors back via SET queries. Tests inject a mock `embed_fn` instead of calling the API.
-- **LiteLLM for embeddings** — Uses `litellm.embedding()` (same dependency as extraction), consistent with the provider-agnostic `{provider}/{model}` format. No new dependencies needed.
-- **Injectable embed_fn** — `EmbeddingRunner` accepts an optional `embed_fn: (list[str]) → list[list[float]]` for testing. Production path uses LiteLLM.
-- **Catalyst embeddings are global scope** — Catalyst nodes are embedded once (across all papers) since they're deduped at ENTITY_RESOLUTION. The runner fetches all catalysts, not paper-scoped ones.
-- **Vector indexes use cosine similarity** — Standard for semantic search over text embeddings.
-- **Mock session uses dispatch-based routing** — Test helper `_EmbeddingMockSession` routes queries by content keywords rather than the substring matching used in QC tests, avoiding false-positive keyword collisions.
+- **Dual-index structured search** — `search_structured` queries both Paper and TestCondition vector indexes and deduplicates results by `experiment_id`. This catches matches from either paper-level (title/abstract) or condition-level (narrative summary) semantics. Results are sorted by score and capped at `top_k`.
+- **Metal descriptions built in Python** — Unlike an earlier draft that used `apoc.text.join` in Cypher, metal descriptions are now built in `_build_metals_description()`. This avoids the APOC plugin dependency and keeps the Cypher queries portable.
+- **Word-boundary matching for short keywords** — The router separates short element symbols (≤3 chars, e.g., "Pt", "Ni", "Cr") into a word-boundary regex (`\bpt\b`, etc.) while keeping longer phrases ("catalyst", "conversion", "temperature") as substring checks. This prevents false positives like "ni" in "mechanism" or "cr" in "describe".
+- **Router is heuristic-only for now** — No LLM-based classifier. The heuristic handles the common query shapes and can be extended or replaced by providing a custom `route_fn` to `RetrievalEngine`.
+- **No `api/` module yet** — The architecture.md sketches an `api/retrieval.py` surface. For now the engine lives in `src/retrieval/` following the same convention as `src/embeddings/`. The public API is exported through `src/retrieval/__init__.py`.
 
 ## Uncommitted Changes
 
-**New files:** `src/embeddings/__init__.py`, `src/embeddings/cypher.py`, `src/embeddings/text.py`, `src/embeddings/embed.py`, `tests/unit/test_embeddings.py`
+**New files:**
+- `src/retrieval/__init__.py`
+- `src/retrieval/models.py`
+- `src/retrieval/cypher.py`
+- `src/retrieval/router.py`
+- `src/retrieval/engine.py`
+- `tests/unit/test_retrieval.py`
 
-**Modified files:** `docs/plan.md` (marked stage 9 ✅), `.opencode/memory.md`, `schemas/manifests.py` (added EmbeddingReceipt), `schemas/versions.py` (added EMBEDDING_VERSION), `configs/default.yaml` (added embedding section + embeddings_dir)
+**Modified files:**
+- `docs/plan.md` (marked stage 10 ✅, updated pipeline flow)
 
-**→ Commit these before starting RETRIEVAL_INTERFACE.**
+**→ Commit these before starting ML_EXPORT.**
 
-## Next Stage: RETRIEVAL_INTERFACE (stage 10)
+## Next Stage: ML_EXPORT (stage 11)
 
 **Key work items:**
-1. Dual-strategy retrieval: Structured (GraphRAG) path and Narrative (traditional RAG) path.
-2. Query router selects strategy per query (LLM classifier or heuristic).
-3. Structured path: NL query → semantic match on Paper/TestCondition embeddings → Cypher traversal to Experiment nodes.
-4. Narrative path: NL query → semantic match on ParsedBlock embeddings → ranked text chunks with provenance.
-5. Results optionally join Provenance sidecars for confidence, source location, raw values.
+1. Flat feature table via Cypher joining Experiment → TestCondition → Catalyst (metal loadings unpacked from role-typed edges), Support, FeedComposition, PreparationMethod.
+2. All numerics in canonical units.
+3. One row per Experiment (~6,000 rows).
+4. Optional Provenance join exposes per-field confidence as sample weights.
+5. Version stamps available as filter columns.
 
 ## Relevant File Paths
+
+```
+src/retrieval/__init__.py       — Public API (RetrievalEngine, models, route)
+src/retrieval/models.py         — Pydantic result models (StructuredResult, NarrativeResult, SearchResponse)
+src/retrieval/cypher.py         — Cypher queries for vector search + graph traversal
+src/retrieval/router.py         — Heuristic query router
+src/retrieval/engine.py         — RetrievalEngine orchestrator (search, search_structured, search_narrative)
+src/embeddings/embed.py         — EmbeddingRunner (vector index creation)
+src/embeddings/cypher.py        — Vector index management queries
+tests/unit/test_retrieval.py    — 50 tests for retrieval interface
+```
 
 ```
 src/extraction/llm_client.py    — LiteLLM client (LLMConfig, LLMClient)
@@ -84,5 +116,5 @@ vocab/prep_methods.yaml         — Prep method canonical names
 vocab/elements.yaml             — Element canonical vocabulary (periodic table)
 configs/default.yaml            — Pipeline config (model, paths, validation, embedding)
 docs/interface_contracts.md     — Inter-stage artifact specs
-docs/plan.md                    — Project plan (mark stage 9 ✅)
+docs/plan.md                    — Project plan (mark stage 10 ✅)
 ```
