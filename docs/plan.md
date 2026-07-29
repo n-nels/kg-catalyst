@@ -15,8 +15,7 @@ Extract a queryable,ML-ready knowledge graph of hydrogen-selective catalytic red
 ## Pipeline Flow
 
 ```
-✅ SCHEMA_DEFINITION → ✅ CORPUS_INGESTION → ✅ DOCUMENT_PARSING → ✅ EXTRACTION_PIPELINE → ✅ NORMALIZATION_LAYER → ✅ ENTITY_RESOLUTION → ✅ GRAPH_LOADING → ✅ VALIDATION_QC → ✅ EMBEDDING_LAYER → ✅ RETRIEVAL_INTERFACE
-    → { ML_EXPORT }
+✅ SCHEMA_DEFINITION → ✅ CORPUS_INGESTION → ✅ DOCUMENT_PARSING → ✅ EXTRACTION_PIPELINE → ✅ NORMALIZATION_LAYER → ✅ ENTITY_RESOLUTION → ✅ GRAPH_LOADING → ✅ VALIDATION_QC → ✅ EMBEDDING_LAYER → ✅ RETRIEVAL_INTERFACE → ✅ ML_EXPORT
 
 ORCHESTRATION spans all stages.
 ```
@@ -43,7 +42,7 @@ ORCHESTRATION spans all stages.
 
 10. ✅ **RETRIEVAL_INTERFACE** — Dual-strategy retrieval serving complementary query shapes. Structured (GraphRAG) path: embed query → vector search on Paper + TestCondition indexes → Cypher traversal to Experiment nodes with catalyst, support, feed, and performance data, with optional Provenance sidecar joins. Narrative (RAG) path: embed query → vector search on ParsedBlock index → ranked text chunks with section and paper metadata. Heuristic query router classifies by quantitative patterns, catalyst formulas, and domain keywords; routes to structured, narrative, or hybrid strategy. `RetrievalEngine` in `src/retrieval/` with injectable `embed_fn` for testability. 50 unit tests with mocked Neo4j.
 
-11. **ML_EXPORT** — Flat feature table via Cypher joining Experiment → TestCondition → Catalyst (metal loadings unpacked from role-typed edges), Support, FeedComposition, PreparationMethod. All numerics in canonical units. One row per Experiment (~6,000 rows). Optional Provenance join exposes per-field confidence as sample weights. Version stamps available as filter columns.
+11. ✅ **ML_EXPORT** — Cypher query joins Experiment → TestCondition → Catalyst (metal loadings unpacked from role-typed edges), Support, FeedComposition, PreparationMethod. All numerics in canonical units. One row per Experiment (~6,000 rows). Optional Provenance confidence column. Version stamps included as filter columns. `ExportEngine` in `src/export/` with `export_all()` → `list[MlExportRow]`, `export_to_dicts()` → `list[dict]`, `export_csv(path)` → row count. Metal edge types (`HAS_ACTIVE_METAL`, etc.) normalised to role names (`active`, `promoter`, `dopant`) in Python. 37 unit tests with mocked Neo4j.
 
 12. **ORCHESTRATION** — Config-driven pipeline with per-paper checkpointing keyed on `paper:{doi_slug}`. Resumable: re-running a stage on a paper that already has output skips it unless `--force` is set. Manifest files record input hashes and config hashes for drift detection.
 
