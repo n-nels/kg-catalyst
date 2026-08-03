@@ -15,10 +15,10 @@ Extract a queryable,ML-ready knowledge graph of hydrogen-selective catalytic red
 ## Pipeline Flow
 
 ```
-✅ SCHEMA_DEFINITION → ✅ CORPUS_INGESTION → ✅ DOCUMENT_PARSING → ✅ EXTRACTION_PIPELINE → ✅ NORMALIZATION_LAYER → ✅ ENTITY_RESOLUTION → ✅ GRAPH_LOADING → ✅ VALIDATION_QC → ✅ EMBEDDING_LAYER → ✅ RETRIEVAL_INTERFACE → ✅ ML_EXPORT
-
-ORCHESTRATION spans all stages.
+✅ SCHEMA_DEFINITION → ✅ CORPUS_INGESTION → ✅ DOCUMENT_PARSING → ✅ EXTRACTION_PIPELINE → ✅ NORMALIZATION_LAYER → ✅ ENTITY_RESOLUTION → ✅ GRAPH_LOADING → ✅ VALIDATION_QC → ✅ EMBEDDING_LAYER → ✅ RETRIEVAL_INTERFACE → ✅ ML_EXPORT → ✅ ORCHESTRATION
 ```
+
+✅ **All 12 stages complete.**
 
 ## Workstreams
 
@@ -44,7 +44,7 @@ ORCHESTRATION spans all stages.
 
 11. ✅ **ML_EXPORT** — Cypher query joins Experiment → TestCondition → Catalyst (metal loadings unpacked from role-typed edges), Support, FeedComposition, PreparationMethod. All numerics in canonical units. One row per Experiment (~6,000 rows). Optional Provenance confidence column. Version stamps included as filter columns. `ExportEngine` in `src/export/` with `export_all()` → `list[MlExportRow]`, `export_to_dicts()` → `list[dict]`, `export_csv(path)` → row count. Metal edge types (`HAS_ACTIVE_METAL`, etc.) normalised to role names (`active`, `promoter`, `dopant`) in Python. 37 unit tests with mocked Neo4j.
 
-12. **ORCHESTRATION** — Config-driven pipeline with per-paper checkpointing keyed on `paper:{doi_slug}`. Resumable: re-running a stage on a paper that already has output skips it unless `--force` is set. Manifest files record input hashes and config hashes for drift detection.
+12. ✅ **ORCHESTRATION** — Config-driven pipeline with per-paper checkpointing keyed on `paper:{doi_slug}`. Resumable: re-running a stage on a paper that already has output skips it unless `--force` is set. Manifest files record input hashes and config hashes for drift detection. `PipelineOrchestrator` in `src/orchestration/` with `run_all(force, stages)` and `run_paper(entry)` methods. Stages dispatch to per-paper runners (parsing, extraction, normalization, loading, QC, embedding) and batch/global stages (corpus ingestion, entity resolution, ML export). Checkpointing checks output file existence + manifest config hash equality. 45 unit tests.
 
 ## Design Decisions
 
