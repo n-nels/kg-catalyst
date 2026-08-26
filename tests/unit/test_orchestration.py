@@ -97,7 +97,10 @@ def mock_registry_file(tmp_path: Path) -> Path:
 
 
 class TestOrchestratorConfig:
-    def test_defaults(self):
+    def test_defaults(self, monkeypatch):
+        monkeypatch.delenv("OPENAI_MODEL", raising=False)
+        monkeypatch.delenv("OPENAI_EMBEDDING_MODEL", raising=False)
+        monkeypatch.delenv("OPENAI_BASE_URL", raising=False)
         cfg = OrchestratorConfig()
         assert cfg.pipeline.name == "h2scr-kg"
         assert cfg.neo4j.uri == "bolt://localhost:7687"
@@ -129,13 +132,28 @@ class TestOrchestratorConfig:
         h2 = modified.config_hash()
         assert h1 == h2
 
-    def test_load_from_yaml(self, sample_yaml):
+    def test_load_from_yaml(self, sample_yaml, monkeypatch):
+        monkeypatch.delenv("OPENAI_MODEL", raising=False)
+        monkeypatch.delenv("OPENAI_EMBEDDING_MODEL", raising=False)
+        monkeypatch.delenv("OPENAI_BASE_URL", raising=False)
         cfg = load_config(sample_yaml)
         assert cfg.pipeline.name == "test"
         assert cfg.llm.model_name == "openai/gpt-4o-mini"
         assert cfg.neo4j.uri == "bolt://test:7687"
         assert cfg.neo4j.database == "testdb"
         assert cfg.versions.schema_version == "1.0.0"
+
+    def test_env_overrides_provider_settings(self, sample_yaml, monkeypatch):
+        monkeypatch.setenv("OPENAI_MODEL", "env-chat-model")
+        monkeypatch.setenv("OPENAI_EMBEDDING_MODEL", "env-embedding-model")
+        monkeypatch.setenv("OPENAI_BASE_URL", "https://example.test/v1")
+
+        cfg = load_config(sample_yaml)
+
+        assert cfg.llm.model_name == "env-chat-model"
+        assert cfg.embedding.model_name == "env-embedding-model"
+        assert cfg.llm.api_base == "https://example.test/v1"
+        assert cfg.embedding.api_base == "https://example.test/v1"
 
     def test_load_from_yaml_paths_resolved(self, sample_yaml):
         """Paths should be resolved to absolute paths from project root."""

@@ -29,6 +29,13 @@ _PAGE_HEADER_FOOTER_PATTERNS: list[re.Pattern[str]] = [
     ),
     re.compile(r"^View Article Online\s*$", re.MULTILINE),
     re.compile(r"^DOI: 10\.\d{4,}/.+\s*$", re.MULTILINE),
+    re.compile(r"^Similar content being viewed by others\s*$", re.MULTILINE),
+    re.compile(r"^Graphical Abstract\s*$", re.MULTILINE),
+    re.compile(r"^Accepted Article\s*$", re.MULTILINE),
+    re.compile(r"^Access provided by .+\s*$", re.MULTILINE),
+    re.compile(r"^Download chapter PDF\s*$", re.MULTILINE),
+    re.compile(r"^Title: .+\s*$", re.MULTILINE),
+    re.compile(r"^Source: .+\s*$", re.MULTILINE),
 ]
 
 # Section headers (numbered sections and subsections)
@@ -49,17 +56,9 @@ _TABLE_HEADER_RE = re.compile(
     re.MULTILINE,
 )
 
-# Abstract detection
-_ABSTRACT_RE = re.compile(
-    r"^Abstract\s*$",
-    re.MULTILINE,
-)
-
-# Keywords line (often follows abstract)
-_KEYWORDS_RE = re.compile(
-    r"^Key\s*words?:",
-    re.IGNORECASE | re.MULTILINE,
-)
+# Abstract heading — standalone "Abstract" or inline label ("Abstract: ...",
+# "Abstract. ..."). \b keeps "abstractly"/"abstracted" from matching.
+_ABSTRACT_HEADER_RE = re.compile(r"^abstract\b", re.IGNORECASE)
 
 
 def _strip_page_artifacts(text: str) -> str:
@@ -84,8 +83,8 @@ def _classify_line(line: str) -> str | None:
         return "table"
     if _SECTION_RE.match(stripped):
         return "section"
-    # Standalone "Abstract" keyword (no number prefix)
-    if stripped.lower() == "abstract":
+    # Abstract heading (standalone or inline label)
+    if _ABSTRACT_HEADER_RE.match(stripped):
         return "section"
 
     return None

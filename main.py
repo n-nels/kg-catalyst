@@ -15,6 +15,8 @@ import argparse
 import logging
 import sys
 
+from dotenv import load_dotenv
+
 from src.orchestration import PipelineOrchestrator, STAGE_ORDER
 
 logger = logging.getLogger(__name__)
@@ -70,6 +72,10 @@ def main() -> None:
     args = parser.parse_args()
 
     _setup_logging(verbose=args.verbose)
+
+    # Load .env (OPENAI_API_KEY, ANTHROPIC_API_KEY, NEO4J_*) into os.environ
+    # before the orchestrator is built so LiteLLM / Neo4j pick them up.
+    load_dotenv()
 
     # Handle subcommands
     if args.command == "list-stages":

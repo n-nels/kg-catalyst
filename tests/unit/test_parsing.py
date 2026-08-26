@@ -60,6 +60,23 @@ class TestStripPageArtifacts:
         assert "DOI: 10.1039" not in result
         assert "Content" in result
 
+    @pytest.mark.parametrize(
+        "artifact",
+        [
+            "Similar content being viewed by others",
+            "Graphical Abstract",
+            "Accepted Article",
+            "Access provided by Pacific Northwest National Laboratory Research Library. Download chapter PDF",
+            "Download chapter PDF",
+            "Title: A paper title",
+            "Source: Publisher direct",
+        ],
+    )
+    def test_removes_common_publisher_artifacts(self, artifact):
+        result = _strip_page_artifacts(f"{artifact}\nContent")
+        assert artifact not in result
+        assert "Content" in result
+
     def test_preserves_content(self):
         text = "This is actual paper content that should be preserved."
         result = _strip_page_artifacts(text)
@@ -91,6 +108,16 @@ class TestClassifyLine:
     def test_regular_text(self):
         assert _classify_line("This is regular text") is None
         assert _classify_line("The catalyst was prepared by sol-gel method.") is None
+
+    def test_abstract_heading(self):
+        assert _classify_line("Abstract") == "section"
+        assert _classify_line("Abstract: Selective catalytic reduction of NOx") == "section"
+        assert _classify_line("Abstract. The catalytic performance was studied.") == "section"
+        assert _classify_line("ABSTRACT") == "section"
+
+    def test_abstract_word_not_flagged(self):
+        assert _classify_line("Abstractly, the mechanism remains unclear.") is None
+        assert _classify_line("The abstracted data are shown in Table 1.") is None
 
 
 # ---------------------------------------------------------------------------

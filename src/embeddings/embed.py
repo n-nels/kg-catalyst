@@ -45,6 +45,7 @@ logger = logging.getLogger(__name__)
 
 _DEFAULT_CONFIG: dict[str, Any] = {
     "model_name": "openai/text-embedding-3-small",
+    "api_base": None,
     "dimensions": 1536,
     "batch_size": 64,
     "embedding_version": EMBEDDING_VERSION,
@@ -302,10 +303,14 @@ class EmbeddingRunner:
                 "Install with: pip install litellm"
             )
 
-        response = litellm.embedding(
-            model=self._cfg["model_name"],
-            input=texts,
-        )
+        embed_kwargs: dict[str, Any] = {
+            "model": self._cfg["model_name"],
+            "input": texts,
+        }
+        if self._cfg.get("api_base"):
+            embed_kwargs["api_base"] = self._cfg["api_base"]
+
+        response = litellm.embedding(**embed_kwargs)
 
         # LiteLLM returns OpenAI-compatible response
         return [item["embedding"] for item in response.data]

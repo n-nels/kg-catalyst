@@ -695,9 +695,11 @@ class TestFormatPass2Prompt:
 
 
 class TestLLMConfig:
-    def test_default_values(self):
+    def test_default_values(self, monkeypatch):
         from src.extraction.llm_client import LLMConfig
 
+        monkeypatch.delenv("OPENAI_MODEL", raising=False)
+        monkeypatch.delenv("OPENAI_BASE_URL", raising=False)
         config = LLMConfig()
         assert config.model_name == "openai/gpt-4o"
         assert config.temperature == 0.1

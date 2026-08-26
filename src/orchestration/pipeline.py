@@ -17,10 +17,12 @@ from pathlib import Path
 from typing import Any, Optional
 
 from neo4j import GraphDatabase
+from src.ingestion.corpus import ingest_corpus
+from src.parsing.document import parse_document
 
 from schemas.graphs import NormalizedGraph, RawExtraction, ResolvedGraph
 from schemas.ids import _doi_slug
-from schemas.manifests import Manifest, config_hash as compute_config_hash
+from schemas.manifests import Manifest
 from schemas.parsed import ParsedBlock
 from schemas.registry import PaperRegistryEntry
 from schemas.versions import (
@@ -29,6 +31,10 @@ from schemas.versions import (
     EXTRACTION_VERSION,
     SCHEMA_VERSION,
 )
+
+from src.extraction.extract import extract_paper
+from src.extraction.prompts import load_all_vocabs
+from src.extraction.llm_client import LLMConfig as ExtLLMConfig
 
 from .config import OrchestratorConfig, load_config
 
@@ -245,7 +251,6 @@ class PipelineOrchestrator:
 
     def _run_corpus_ingestion(self, force: bool = False) -> None:
         """Stage 1 — build paper registry from merged_papers.json."""
-        from src.ingestion.corpus import ingest_corpus
 
         output_path = Path(self.paths.registry_dir) / "papers.jsonl"
         if not force and output_path.exists():
@@ -280,7 +285,6 @@ class PipelineOrchestrator:
         self, entry: PaperRegistryEntry, doi_slug: str, force: bool = False,
     ) -> None:
         """Stage 2 — parse a single paper's .md file."""
-        from src.parsing.document import parse_document
 
         output_path = Path(self.paths.parsed_dir) / f"{doi_slug}.parsed.jsonl"
         if self._check_skip(stage="DOCUMENT_PARSING", output_path=output_path, force=force):
@@ -329,9 +333,6 @@ class PipelineOrchestrator:
         force: bool = False,
     ) -> None:
         """Stage 3 — run two-pass LLM extraction on one paper."""
-        from src.extraction.extract import extract_paper
-        from src.extraction.prompts import load_all_vocabs
-        from src.extraction.llm_client import LLMConfig as ExtLLMConfig
 
         output_path = Path(self.paths.extracted_dir) / f"{doi_slug}.raw.json"
         if self._check_skip(stage="EXTRACTION_PIPELINE", output_path=output_path, force=force):
@@ -346,6 +347,7 @@ class PipelineOrchestrator:
 
         llm_cfg = ExtLLMConfig(
             model_name=self.config.llm.model_name,
+            api_base=self.config.llm.api_base,
             temperature=self.config.llm.temperature,
             top_p=self.config.llm.top_p,
             max_tokens=self.config.llm.max_tokens,
@@ -608,11 +610,11 @@ class PipelineOrchestrator:
 
         embedding_cfg = {
             "model_name": self.config.embedding.model_name,
+            "api_base": self.config.embedding.api_base,
             "dimensions": self.config.embedding.dimensions,
             "batch_size": self.config.embedding.batch_size,
             "embedding_version": EMBEDDING_VERSION,
         }
-
         driver = self._driver or self._ensure_driver()
         runner = EmbeddingRunner(
             driver, database=self.config.neo4j.database, config=embedding_cfg,

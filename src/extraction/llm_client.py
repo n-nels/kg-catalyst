@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import json
 import logging
+import os
 import time
 from dataclasses import dataclass, field
 from typing import Any
@@ -31,14 +32,18 @@ class LLMConfig:
     e.g., "openai/gpt-4o", "anthropic/claude-3-5-sonnet"
     """
 
-    model_name: str = "openai/gpt-4o"
+    model_name: str = field(
+        default_factory=lambda: os.environ.get("OPENAI_MODEL", "openai/gpt-4o")
+    )
     temperature: float = 0.1
     top_p: float = 0.95
     max_tokens: int = 4096
     max_retries: int = 3
     retry_delay_s: float = 2.0
     api_key: str | None = None
-    api_base: str | None = None
+    api_base: str | None = field(
+        default_factory=lambda: os.environ.get("OPENAI_BASE_URL")
+    )
 
 
 @dataclass

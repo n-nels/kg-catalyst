@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 from pathlib import Path
 from typing import Any, Optional
 
@@ -53,14 +54,26 @@ class VersionsConfig(BaseModel):
 
 
 class LLMConfig(BaseModel):
-    model_name: str = "openai/gpt-4o"
+    model_name: str = Field(
+        default_factory=lambda: os.environ.get("OPENAI_MODEL", "openai/gpt-4o")
+    )
+    api_base: Optional[str] = Field(
+        default_factory=lambda: os.environ.get("OPENAI_BASE_URL")
+    )
     temperature: float = 0.1
     top_p: float = 0.95
     max_tokens: int = 4096
 
 
 class EmbeddingConfig(BaseModel):
-    model_name: str = "openai/text-embedding-3-small"
+    model_name: str = Field(
+        default_factory=lambda: os.environ.get(
+            "OPENAI_EMBEDDING_MODEL", "openai/text-embedding-3-small"
+        )
+    )
+    api_base: Optional[str] = Field(
+        default_factory=lambda: os.environ.get("OPENAI_BASE_URL")
+    )
     dimensions: int = 1536
     batch_size: int = 64
     narrative_summary_template: str = ""
@@ -120,9 +133,9 @@ class OrchestratorConfig(BaseModel):
         hasher.update(serialized.encode("utf-8"))
         return hasher.hexdigest()[:12]
 
-    def _prompt_template_hash(self) -> str:
+    @staticmethod
+    def _prompt_template_hash(prompt_dir: Path = _PROJECT_ROOT / "prompts") -> str:
         """Compute combined hash of prompt templates."""
-        prompt_dir = _PROJECT_ROOT / "prompts"
         hasher = hashlib.sha256()
         for name in sorted(["pass1_paper_entities.md", "pass2_results_tables.md"]):
             path = prompt_dir / name
@@ -157,6 +170,17 @@ def load_config(path: str | Path | None = None) -> OrchestratorConfig:
 
     with open(path, encoding="utf-8") as f:
         raw: dict[str, Any] = yaml.safe_load(f)
+
+    # Environment variables override YAML for provider-specific settings.
+    raw.setdefault("llm", {})
+    raw.setdefault("embedding", {})
+    if model := os.environ.get("OPENAI_MODEL"):
+        raw["llm"]["model_name"] = model
+    if embedding_model := os.environ.get("OPENAI_EMBEDDING_MODEL"):
+        raw["embedding"]["model_name"] = embedding_model
+    if base_url := os.environ.get("OPENAI_BASE_URL"):
+        raw["llm"]["api_base"] = base_url
+        raw["embedding"]["api_base"] = base_url
 
     # Resolve paths relative to project root
     raw.setdefault("paths", {})

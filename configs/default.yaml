@@ -11,13 +11,11 @@ versions:
   embedding_version: "0.1.0"
 
 llm:
-  model_name: openai/gpt-4o  # LiteLLM format: {provider}/{model}
   temperature: 0.1
   top_p: 0.95
   max_tokens: 4096
 
 embedding:
-  model_name: openai/text-embedding-3-small  # LiteLLM format: {provider}/{model}
   dimensions: 1536
   batch_size: 64
   narrative_summary_template: |

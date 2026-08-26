@@ -115,7 +115,7 @@ def ingest_corpus(
             if not doi:
                 logger.warning("Skipping paper without DOI: %s", paper.get("title", "<no title>"))
                 continue
-
+            
             entry = _build_registry_entry(paper, raw_dir)
             out.write(entry.model_dump_json() + "\n")
             count += 1
