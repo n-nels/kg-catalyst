@@ -35,8 +35,7 @@ class LLMConfig:
     model_name: str = field(
         default_factory=lambda: os.environ.get("OPENAI_MODEL", "openai/gpt-4o")
     )
-    temperature: float = 0.1
-    top_p: float = 0.95
+    temperature: float = 1.0
     max_tokens: int = 4096
     max_retries: int = 3
     retry_delay_s: float = 2.0
@@ -90,7 +89,6 @@ class LLMClient:
                     "model": self.config.model_name,
                     "messages": messages,
                     "temperature": self.config.temperature,
-                    "top_p": self.config.top_p,
                     "max_tokens": self.config.max_tokens,
                 }
                 if self.config.api_key:

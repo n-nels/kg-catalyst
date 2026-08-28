@@ -272,6 +272,21 @@ class TestParseMetal:
         assert metal.role == "active"
         assert metal.loading_wt_pct == 1.5
 
+    def test_missing_loading_defaults_to_zero(self):
+        from src.extraction.parser import _parse_metal
+
+        raw = {
+            "element": "Pt",
+            "role": "active",
+            "loading_wt_pct": None,
+            "supporting_text": "Pt catalyst",
+        }
+        metal = _parse_metal(raw, "test:block:1", "Pt catalyst")
+
+        assert metal is not None
+        assert metal.element == "pt"
+        assert metal.loading_wt_pct == 0.0
+
     def test_invalid_role_defaults_to_active(self):
         from src.extraction.parser import _parse_metal
 
@@ -602,16 +617,16 @@ class TestComputeConfigHash:
     def test_deterministic(self):
         from src.extraction.extract import _compute_config_hash
 
-        h1 = _compute_config_hash("gpt-4o", 0.1, 0.95, 4096, "abc123")
-        h2 = _compute_config_hash("gpt-4o", 0.1, 0.95, 4096, "abc123")
+        h1 = _compute_config_hash("gpt-4o", 0.1, 4096, "abc123")
+        h2 = _compute_config_hash("gpt-4o", 0.1, 4096, "abc123")
         assert h1 == h2
         assert len(h1) == 12
 
     def test_different_inputs_different_hash(self):
         from src.extraction.extract import _compute_config_hash
 
-        h1 = _compute_config_hash("gpt-4o", 0.1, 0.95, 4096, "abc123")
-        h2 = _compute_config_hash("gpt-4o", 0.5, 0.95, 4096, "abc123")
+        h1 = _compute_config_hash("gpt-4o", 0.1, 4096, "abc123")
+        h2 = _compute_config_hash("gpt-4o", 0.5, 4096, "abc123")
         assert h1 != h2
 
 
@@ -702,8 +717,7 @@ class TestLLMConfig:
         monkeypatch.delenv("OPENAI_BASE_URL", raising=False)
         config = LLMConfig()
         assert config.model_name == "openai/gpt-4o"
-        assert config.temperature == 0.1
-        assert config.top_p == 0.95
+        assert config.temperature == 1.0
         assert config.max_tokens == 4096
         assert config.max_retries == 3
         assert config.api_key is None

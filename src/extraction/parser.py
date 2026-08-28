@@ -77,7 +77,8 @@ def _parse_metal(raw: dict[str, Any], block_id: str, block_text: str) -> MetalEd
     try:
         element = str(raw.get("element", "")).lower().strip()
         role = raw.get("role", "active")
-        loading = float(raw.get("loading_wt_pct", 0))
+        loading_raw = raw.get("loading_wt_pct")
+        loading = float(loading_raw) if loading_raw is not None else 0.0
 
         # Validate role
         if role not in ("active", "promoter", "dopant"):

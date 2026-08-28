@@ -171,7 +171,6 @@ def format_pass1_prompt(
     )
 
     system_prompt = (
-        "You are a chemistry data extraction expert specializing in H2-SCR catalyst research. "
         "Extract structured data from scientific papers with high precision. "
         "Return ONLY valid JSON — no markdown fences, no explanation."
     )
@@ -218,7 +217,6 @@ def format_pass2_prompt(
     )
 
     system_prompt = (
-        "You are a chemistry data extraction expert specializing in H2-SCR catalyst research. "
         "Extract structured experimental data from scientific paper tables with high precision. "
         "Return ONLY valid JSON — no markdown fences, no explanation."
     )

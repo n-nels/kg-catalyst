@@ -40,7 +40,6 @@ def sample_yaml(tmp_path: Path) -> Path:
         "llm": {
             "model_name": "openai/gpt-4o-mini",
             "temperature": 0.0,
-            "top_p": 0.9,
             "max_tokens": 2048,
         },
         "neo4j": {

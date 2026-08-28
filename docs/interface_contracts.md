@@ -125,7 +125,7 @@ The `config_hash` recorded in every manifest is SHA-256 (first 12 hex chars) ove
 - `model_name` (LiteLLM format: `{provider}/{model}`, e.g. `openai/gpt-4o` — provider encoded in string, no separate provider field)
 - `model_version` (if known; otherwise model name alone suffices)
 - `prompt_template_hash`
-- `temperature`, `top_p`, `max_tokens`
+- `temperature`, `max_tokens`
 - `schema_version`
 - `canonicalization_version`
 - `extraction_version`

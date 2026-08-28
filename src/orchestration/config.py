@@ -60,8 +60,7 @@ class LLMConfig(BaseModel):
     api_base: Optional[str] = Field(
         default_factory=lambda: os.environ.get("OPENAI_BASE_URL")
     )
-    temperature: float = 0.1
-    top_p: float = 0.95
+    temperature: float = 1.0
     max_tokens: int = 4096
 
 
@@ -120,7 +119,6 @@ class OrchestratorConfig(BaseModel):
         semantic = {
             "model_name": self.llm.model_name,
             "temperature": self.llm.temperature,
-            "top_p": self.llm.top_p,
             "max_tokens": self.llm.max_tokens,
             "model_version": None,
             "prompt_template_hash": self._prompt_template_hash(),

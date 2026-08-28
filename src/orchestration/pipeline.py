@@ -349,7 +349,6 @@ class PipelineOrchestrator:
             model_name=self.config.llm.model_name,
             api_base=self.config.llm.api_base,
             temperature=self.config.llm.temperature,
-            top_p=self.config.llm.top_p,
             max_tokens=self.config.llm.max_tokens,
         )
 

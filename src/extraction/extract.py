@@ -125,7 +125,6 @@ def _assign_paper_scoped_seqs(
 def _compute_config_hash(
     model_name: str,
     temperature: float,
-    top_p: float,
     max_tokens: int,
     prompt_template_hash: str,
 ) -> str:
@@ -133,7 +132,6 @@ def _compute_config_hash(
     config = {
         "model_name": model_name,
         "temperature": temperature,
-        "top_p": top_p,
         "max_tokens": max_tokens,
         "prompt_template_hash": prompt_template_hash,
         "schema_version": SCHEMA_VERSION,
@@ -296,7 +294,6 @@ def extract_paper(
     config_hash = _compute_config_hash(
         model_name=(config or LLMConfig()).model_name,
         temperature=(config or LLMConfig()).temperature,
-        top_p=(config or LLMConfig()).top_p,
         max_tokens=(config or LLMConfig()).max_tokens,
         prompt_template_hash=f"{p1_hash}:{p2_hash}",
     )

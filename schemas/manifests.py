@@ -16,7 +16,7 @@ def config_hash(config: dict[str, Any]) -> str:
     """SHA-256 (first 12 hex) over sorted-key JSON of semantic config fields.
 
     Included: model_name, model_version, prompt_template_hash, temperature,
-    top_p, max_tokens, schema_version, canonicalization_version,
+    max_tokens, schema_version, canonicalization_version,
     extraction_version, controlled_vocab_hash.
     """
     serialized = json.dumps(config, sort_keys=True, separators=(",", ":"))
